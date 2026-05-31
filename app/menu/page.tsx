@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { CategorySection } from "@/components/menu/category-section";
 import { MenuCartBar } from "@/components/menu/menu-cart-bar";
+import { MobileCategorySwitch } from "@/components/menu/mobile-category-switch";
 import { prisma } from "@/lib/prisma";
 
 function normalizeToppingName(name: string) {
@@ -93,10 +94,37 @@ export default async function MenuPage() {
         .values(),
     );
 
-    const categories = categoriesRaw.map((cat) => ({
-      ...cat,
-      items: cat.items.map((link) => link.menuItem),
-    }));
+    type MenuItemWithVariants = (typeof categoriesRaw)[number]["items"][number]["menuItem"];
+
+    const soldOutItemsById = new Map<string, MenuItemWithVariants>();
+    const availableCategories = categoriesRaw
+      .map((cat) => {
+        const availableItems: MenuItemWithVariants[] = [];
+
+        for (const link of cat.items) {
+          if (link.menuItem.isAvailable) {
+            availableItems.push(link.menuItem);
+          } else if (!soldOutItemsById.has(link.menuItem.id)) {
+            soldOutItemsById.set(link.menuItem.id, link.menuItem);
+          }
+        }
+
+        return {
+          ...cat,
+          items: availableItems,
+        };
+      })
+      .filter((category) => category.items.length > 0);
+
+    const soldOutItems = Array.from(soldOutItemsById.values());
+    const soldOutCategory = soldOutItems.length > 0
+      ? {
+          id: "het-hang",
+          name: "Hết hàng",
+          items: soldOutItems,
+        }
+      : null;
+    const categories = soldOutCategory ? [...availableCategories, soldOutCategory] : availableCategories;
 
     if (!categories.length) {
       return (
@@ -120,7 +148,7 @@ export default async function MenuPage() {
                   nhưng sẽ không thể thêm vào giỏ cho đến khi quán mở bán lại.
                 </p>
               </div>
-              <div className="flex gap-3 overflow-x-auto pb-1">
+              <div className="hidden gap-3 overflow-x-auto pb-1 md:flex">
                 {categories.map((category) => (
                   <a
                     key={category.id}
@@ -133,6 +161,8 @@ export default async function MenuPage() {
               </div>
             </div>
           </section>
+
+          <MobileCategorySwitch categories={categories.map((category) => ({ id: category.id, name: category.name }))} />
 
           <div className="space-y-10">
             {categories.map((category) => (

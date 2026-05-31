@@ -566,7 +566,7 @@ export async function updateMenuItemPricesAction(input: {
     revalidateMenuPaths();
 
     return { ok: true, message: "Đã cập nhật giá cho các loại size." };
-  } catch (error) {
+  } catch {
     return { ok: false, error: "Có lỗi xảy ra khi cập nhật giá." };
   }
 }

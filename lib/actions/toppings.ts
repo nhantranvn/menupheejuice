@@ -52,7 +52,7 @@ export async function upsertToppingAction(formData: FormData) {
 
     revalidateMenuPaths();
     return { ok: true, message: id ? "Đã cập nhật topping." : "Đã thêm topping mới." };
-  } catch (error) {
+  } catch {
     return { ok: false, error: "Tên topping đã tồn tại hoặc có lỗi xảy ra." };
   }
 }
@@ -83,7 +83,7 @@ export async function toggleToppingAvailabilityAction(input: { toppingId: string
         ? `Đã bật topping ${topping.name}.`
         : `Đã tạm ẩn topping ${topping.name}.`,
     };
-  } catch (error) {
+  } catch {
     return { ok: false, error: "Không tìm thấy topping." };
   }
 }
@@ -120,7 +120,7 @@ export async function deleteToppingAction(input: { toppingId: string }) {
 
     revalidateMenuPaths();
     return { ok: true, message: "Đã xóa topping." };
-  } catch (error) {
+  } catch {
     return { ok: false, error: "Có lỗi xảy ra khi xóa topping." };
   }
 }

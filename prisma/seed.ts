@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "fs";
 import path from "path";
 import { PrismaClient, UserRole } from "@prisma/client";
+import { STARTER_MENU, STARTER_TOPPINGS } from "@/lib/constants/starter-menu";
 
 function loadEnvFile() {
   const envPath = path.join(process.cwd(), ".env");
@@ -36,143 +37,14 @@ function loadEnvFile() {
 loadEnvFile();
 
 const prisma = new PrismaClient();
+const PLACEHOLDER_IMAGE_PREFIX = "https://placehold.co/";
 
-const TOPPINGS = [
-  { name: "Hạt sen", price: 10000, sortOrder: 1 },
-  { name: "Trân châu trắng", price: 5000, sortOrder: 2 },
-  { name: "Trân châu đen", price: 5000, sortOrder: 3 },
-  { name: "Thạch nổ củ năng", price: 10000, sortOrder: 4 },
-  { name: "Thạch nha đam", price: 5000, sortOrder: 5 },
-  { name: "Thạch dừa", price: 5000, sortOrder: 6 },
-  { name: "Thạch nổ đậu đỏ", price: 5000, sortOrder: 7 },
-  { name: "Trân châu ô long", price: 5000, sortOrder: 8 },
-] as const;
-
-const MENU_DATA = [
-  {
-    name: "Món mới siêu đỉnh",
-    items: [
-      "Sữa Dâu Sấy Trăng Hoa",
-      "Sữa Chua Dẻo Cốm Xoài Trân Châu",
-      "Dưa Hấu Đá Sayy - Sinh Tố Dưa Hấu Siêu Hot",
-      "Nước Dừa Thạch Nổ Đậu Đỏ May Mắn",
-      "Nước Dừa Hạt Chia",
-      "Nước Dừa Tươi",
-      "Nước Dừa Nước Mát Long Vương",
-      "Nước Dừa Hạt Sen Thanh Mát Giải Nhiệt",
-      "Nước Dừa Kem Matcha Siêu Phê Nhà Phee",
-      "Sen Dừa Quế Hoa Thơm Dịu Nhẹ Nhàng",
-      "Choco Bạc Hà Đá Say Mát Lạnh Sảng Khoái",
-      "Trà Măng Cầu Tươi",
-    ],
-  },
-  {
-    name: "Trà sữa - trà trái cây",
-    items: [
-      "Matcha Latte Quế Hoa Topping Linh Tinh",
-      "Trà Nhài Cam Mây Trắng Bồng Bềnh",
-      "Trà Mãng Cầu Quế Hoa Hot Trend",
-      "Bạc Xỉu Up Xỉu Down",
-      "YaKuLựu Đỏ Trân Châu",
-      "Sữa Chua Xoài Dẻo Trân Châu",
-      "Hoa Quả Dầm Sữa Chua Dẻo",
-      "Nước Dừa Quế Hoa Hot Trend Siêu Cuốn",
-      "Bơ Già Dừa Nướng Siêu Ngon",
-      "Chanh Leo Núi Đá Ahihi",
-      "Nước Ép Cam",
-      "Matcha Latte Siêu Cuốnnnn",
-      "Trà Sữa Cốm Non",
-      "Nước Ép Roi Đỏ",
-      "Trà Mận Nhiệt Đới",
-    ],
-  },
-  {
-    name: "Kem - sữa chua dẻo mlem mlem",
-    items: [
-      "Kem Dừa Cốm Non Siêu Ngon",
-      "Sữa Chua Xoài Dẻo Trân Châu",
-      "Hoa Quả Dầm Kem Dừa Trân Châu",
-      "Kem Bơ Dừa Đà Lạt",
-      "Kem Bơ Sầu Riêng",
-      "Sữa Chua Dẻo Cốm Non Trân Châu 3Q",
-      "Milo Sữa Chua Dẻo Sốt Kiwi",
-      "Milo Sữa Chua Dẻo Sốt Dâu Tây",
-      "Milo Sữa Chua Dẻo Sốt Đào",
-      "Milo Sữa Chua Dẻo Sốt Việt Quất",
-      "Milo Sữa Chua Dẻo Sốt Caramel",
-      "Milo Sữa Chua Dẻo Sốt Chocolate",
-    ],
-  },
-  {
-    name: "Nước ép detox healthy",
-    items: [
-      "Nước Dừa Quế Hoa Hot Trend Siêu Cuốn",
-      "Nước Ép Cóc - Táo Siêu Hot",
-      "Nước Ép Dưa Hấu",
-      "Nước Ép Cóc Mix Ổi",
-      "Nước Ép Ổi - Chanh Leo",
-      "Nước Ép Cóc - Dứa",
-      "Nước Ép Cần Tây - Táo",
-      "Nước Ép Cần Tây - Dứa - Ổi",
-      "Nước Ép Cần Tây - Táo - Cà Rốt",
-      "Nước Ép Cần Tây - Cam - Dứa",
-      "Nước Ép Cóc - Ổi",
-      "Nước Ép Cam Mix Cà Rốt",
-      "Nước Ép Cam Mix Táo",
-      "Nước Ép Dứa Mix Táo",
-      "Nước Ép Dứa Mix Cà Rốt",
-      "Nước Ép Dứa Mix Ổi",
-      "Nước Ép Chanh Leo",
-      "Nước Ép Táo Mix Ổi",
-      "Nước Ép Cóc Bao Tử",
-      "Nước Ép Cà Rốt",
-      "Nước Ép Táo",
-      "Nước Ép Ổi",
-      "Nước Ép Dứa",
-      "Nước Ép Cam - Dứa",
-      "Nước Ép Cam",
-      "Nước Ép Cần Tây - Dứa",
-      "Nước Ép Lựu",
-      "Nước Ép Roi Đỏ",
-    ],
-  },
-  {
-    name: "Sinh tố trái cây",
-    items: [
-      "Sinh Tố Bơ Kem Chesse Món Mới Siêu Ngon",
-      "Bơ Già Dừa Nướng Siêu Ngon",
-      "Chanh Leo Núi Đá Ahihi",
-      "Kem Bơ Dừa Đà Lạt",
-      "Kem Bơ Sầu Riêng",
-      "Sinh Tố Bơ",
-      "Sinh Tố Xoài - Chanh Leo",
-      "Sinh Tố Bơ Dừa",
-      "Sinh Tố Bơ Xoài",
-      "Sinh Tố Mãng Cầu",
-      "Sữa Chua Dẻo Cốm Non",
-      "Sinh Tố Xoài Dừa",
-      "Sinh Tố Xoài Mãng Cầu",
-      "Sinh Tố Xoài",
-      "Chanh Tuyết AvoMoRi - Sinh Tố Chanh Tuyết",
-    ],
-  },
-] as const;
-
-function buildPlaceholderImage(name: string) {
-  return `https://placehold.co/800x600/f5f5f4/1c1917?text=${encodeURIComponent(name)}`;
+function shouldReplaceImage(currentImageUrl: string | null | undefined) {
+  return !currentImageUrl || currentImageUrl.startsWith(PLACEHOLDER_IMAGE_PREFIX);
 }
 
 async function main() {
-  const adminEmail = process.env.ADMIN_EMAIL ?? "admin@example.com";
-
-  await prisma.orderItemTopping.deleteMany();
-  await prisma.orderItem.deleteMany();
-  await prisma.order.deleteMany();
-  await prisma.menuItemVariant.deleteMany();
-  await prisma.menuItem.deleteMany();
-  await prisma.menuCategory.deleteMany();
-  await prisma.topping.deleteMany();
-  await prisma.menuImportJob.deleteMany();
+  const adminEmail = process.env.ADMIN_EMAIL?.split(/[,\s;]+/).find(Boolean) ?? "admin@example.com";
 
   await prisma.user.upsert({
     where: { email: adminEmail },
@@ -187,41 +59,76 @@ async function main() {
     },
   });
 
-  for (const topping of TOPPINGS) {
+  for (const topping of STARTER_TOPPINGS) {
     await prisma.topping.upsert({
       where: { name: topping.name },
       update: {
         price: topping.price,
         sortOrder: topping.sortOrder,
-        isActive: true,
+        isActive: topping.isActive,
       },
-      create: topping,
+      create: {
+        name: topping.name,
+        price: topping.price,
+        sortOrder: topping.sortOrder,
+        isActive: topping.isActive,
+      },
     });
   }
 
-  for (let categoryIndex = 0; categoryIndex < MENU_DATA.length; categoryIndex += 1) {
-    const categorySeed = MENU_DATA[categoryIndex];
+  let categoryCount = 0;
+  let itemLinkCount = 0;
+  const seededItemIds = new Set<string>();
 
-    const category = await prisma.menuCategory.create({
-      data: {
+  for (const categorySeed of STARTER_MENU) {
+    const category = await prisma.menuCategory.upsert({
+      where: { name: categorySeed.name },
+      update: {
+        sortOrder: categorySeed.sortOrder,
+      },
+      create: {
         name: categorySeed.name,
-        sortOrder: categoryIndex + 1,
+        sortOrder: categorySeed.sortOrder,
+      },
+      select: {
+        id: true,
       },
     });
 
-    for (let itemIndex = 0; itemIndex < categorySeed.items.length; itemIndex += 1) {
-      const itemName = categorySeed.items[itemIndex];
-      
-      const menuItem = await prisma.menuItem.upsert({
-        where: { name: itemName },
-        update: {},
-        create: {
-          name: itemName,
-          description: `Món ${itemName.toLowerCase()} với 2 lựa chọn dung tích 500ml và 700ml, có thể thêm topping theo sở thích.`,
-          imageUrl: buildPlaceholderImage(itemName),
+    categoryCount += 1;
+
+    for (const itemSeed of categorySeed.items) {
+      const existingItem = await prisma.menuItem.findUnique({
+        where: { name: itemSeed.name },
+        select: {
+          id: true,
+          imageUrl: true,
           isAvailable: true,
         },
       });
+
+      const menuItem = existingItem
+        ? await prisma.menuItem.update({
+            where: { id: existingItem.id },
+            data: {
+              description: itemSeed.description ?? null,
+              imageUrl: shouldReplaceImage(existingItem.imageUrl) ? itemSeed.imageUrl ?? null : existingItem.imageUrl,
+              isAvailable: existingItem.isAvailable,
+            },
+            select: { id: true },
+          })
+        : await prisma.menuItem.create({
+            data: {
+              name: itemSeed.name,
+              description: itemSeed.description ?? null,
+              imageUrl: itemSeed.imageUrl ?? null,
+              isAvailable: itemSeed.isAvailable,
+            },
+            select: { id: true },
+          });
+
+      seededItemIds.add(menuItem.id);
+      itemLinkCount += 1;
 
       await prisma.menuItemInCategory.upsert({
         where: {
@@ -231,44 +138,43 @@ async function main() {
           },
         },
         update: {
-          sortOrder: itemIndex + 1,
+          sortOrder: itemSeed.sortOrder,
         },
         create: {
           menuItemId: menuItem.id,
           categoryId: category.id,
-          sortOrder: itemIndex + 1,
+          sortOrder: itemSeed.sortOrder,
         },
       });
 
-      // Kiểm tra nếu chưa có variant thì mới tạo
-      const variantCount = await prisma.menuItemVariant.count({
-        where: { menuItemId: menuItem.id },
-      });
-
-      if (variantCount === 0) {
-        await prisma.menuItemVariant.createMany({
-          data: [
-            {
+      for (const variantSeed of itemSeed.variants) {
+        await prisma.menuItemVariant.upsert({
+          where: {
+            menuItemId_sizeMl: {
               menuItemId: menuItem.id,
-              name: "Cốc 500ml",
-              sizeMl: 500,
-              price: 30000,
-              sortOrder: 1,
+              sizeMl: variantSeed.sizeMl,
             },
-            {
-              menuItemId: menuItem.id,
-              name: "Cốc 700ml",
-              sizeMl: 700,
-              price: 40000,
-              sortOrder: 2,
-            },
-          ],
+          },
+          update: {
+            name: variantSeed.name,
+            price: variantSeed.price,
+            sortOrder: variantSeed.sortOrder,
+          },
+          create: {
+            menuItemId: menuItem.id,
+            name: variantSeed.name,
+            sizeMl: variantSeed.sizeMl,
+            price: variantSeed.price,
+            sortOrder: variantSeed.sortOrder,
+          },
         });
       }
     }
   }
 
-  console.log(`Đã seed ${MENU_DATA.length} danh mục, ${MENU_DATA.reduce((sum, category) => sum + category.items.length, 0)} món, ${TOPPINGS.length} topping.`);
+  console.log(
+    `Đã seed ${categoryCount} danh mục, ${seededItemIds.size} món unique, ${itemLinkCount} liên kết danh mục, ${STARTER_TOPPINGS.length} topping.`,
+  );
 }
 
 main()
