@@ -39,7 +39,7 @@ export function MobileCategorySwitch({ categories }: Props) {
   }
 
   return (
-    <div className="sticky top-20 z-30 md:hidden">
+    <div className="sticky top-36 z-30 md:hidden">
       <div className="rounded-2xl border border-stone-200 bg-white/95 p-3 shadow-[0_12px_30px_-24px_rgba(28,25,23,0.4)] backdrop-blur">
         <label htmlFor="mobile-menu-category" className="sr-only">
           Chọn danh mục

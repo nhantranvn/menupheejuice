@@ -27,7 +27,7 @@ type Props = {
 
 export function CategorySection({ category, toppings }: Props) {
   return (
-    <section id={category.id} className="scroll-mt-32 space-y-4">
+    <section id={category.id} className="scroll-mt-40 space-y-4">
       <div className="flex items-end justify-between gap-4 px-1">
         <div>
           <p className="text-sm uppercase tracking-[0.22em] text-orange-600">Danh mục</p>

@@ -2,16 +2,38 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
-import { ClipboardList, ImagePlus, PlusCircle, ShieldCheck } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { ClipboardList, ImagePlus, LogOut, PlusCircle, ShieldCheck, ShoppingBag, Utensils } from "lucide-react";
 import { CartNavButton } from "@/components/cart/cart-nav-button";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
 export function NavbarClient() {
   const { data: session, status } = useSession();
+  const pathname = usePathname();
   const isReady = status !== "loading";
   const isLoggedIn = Boolean(session?.user);
   const isAdmin = session?.user?.role === "ADMIN";
+  const mobileLinks = [
+    { href: "/menu", label: "Thực đơn", icon: Utensils },
+    { href: "/cart", label: "Giỏ hàng", icon: ShoppingBag },
+    ...(isReady && isLoggedIn && !isAdmin ? [{ href: "/orders", label: "Đơn của tôi", icon: ClipboardList }] : []),
+    ...(isReady && isAdmin
+      ? [
+          { href: "/admin/orders", label: "Đơn hàng", icon: ShieldCheck },
+          { href: "/admin/toppings", label: "Topping", icon: PlusCircle },
+          { href: "/admin/menu-items", label: "Quản trị", icon: ImagePlus },
+        ]
+      : []),
+  ];
+
+  function isActiveLink(href: string) {
+    if (href === "/menu" || href === "/cart") {
+      return pathname === href;
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-white/90 backdrop-blur">
@@ -88,6 +110,41 @@ export function NavbarClient() {
           ) : null}
         </div>
       </div>
+
+      <nav className="border-t border-stone-100 px-4 pb-3 md:hidden">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-3 [scrollbar-width:none]">
+          {mobileLinks.map((link) => {
+            const Icon = link.icon;
+            const isActive = isActiveLink(link.href);
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${
+                  isActive
+                    ? "border-orange-200 bg-orange-50 text-orange-700"
+                    : "border-stone-200 bg-white text-stone-700 hover:border-orange-200 hover:text-orange-700"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {link.label}
+              </Link>
+            );
+          })}
+
+          {isReady && isLoggedIn ? (
+            <button
+              type="button"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-sm font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50"
+              onClick={() => signOut({ callbackUrl: "/" })}
+            >
+              <LogOut className="h-4 w-4" />
+              Đăng xuất
+            </button>
+          ) : null}
+        </div>
+      </nav>
     </header>
   );
 }
