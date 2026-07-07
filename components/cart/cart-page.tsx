@@ -242,7 +242,11 @@ export function CartPage() {
               setPhoneNumber("");
               setDeliveryAddress("");
               setNote("");
-              router.push(`/orders/success?orderCode=${result.orderCode}`);
+              const params = new URLSearchParams({
+                orderCode: String(result.orderCode),
+                totalAmount: String(result.totalAmount),
+              });
+              router.push(`/orders/success?${params.toString()}`);
               router.refresh();
             });
           }}

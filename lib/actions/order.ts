@@ -181,5 +181,10 @@ export async function createOrderAction(input: CreateOrderInput) {
     console.error("Failed to send admin push notification for new order", error);
   }
 
-  return { ok: true, orderId: order.id, orderCode: order.orderCode };
+  return {
+    ok: true,
+    orderId: order.id,
+    orderCode: order.orderCode,
+    totalAmount: order.totalAmount,
+  };
 }
