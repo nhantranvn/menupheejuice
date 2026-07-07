@@ -1,5 +1,5 @@
-﻿import { StatusBadge } from "@/components/admin/status-badge";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { cn, formatCurrency, formatDateTime } from "@/lib/utils";
 import type { OrderStatus } from "@prisma/client";
 
 type Props = {
@@ -35,11 +35,12 @@ type Props = {
     email: string | null;
   };
   actionSlot?: React.ReactNode;
+  className?: string;
 };
 
-export function OrderSummaryCard({ order, title, customer, actionSlot }: Props) {
+export function OrderSummaryCard({ order, title, customer, actionSlot, className }: Props) {
   return (
-    <article className="surface p-6">
+    <article className={cn("surface p-6", className)}>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">

@@ -5,10 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { getFirebaseClientApp, getFirebaseVapidKey, isFirebaseWebPushConfigured } from "@/lib/firebase-client";
-import {
-  AUTO_PRINT_PREFERENCE_KEY,
-  LAST_AUTO_PRINTED_ORDER_KEY,
-} from "@/lib/order-print";
+import { AUTO_PRINT_PREFERENCE_KEY, LAST_AUTO_PRINTED_ORDER_KEY } from "@/lib/order-print";
 import { printOrderById } from "@/lib/order-print-client";
 
 type OrderSnapshot = {
@@ -133,8 +130,8 @@ async function showOrderNotification(order: OrderSnapshot, serviceWorkerRegistra
     return;
   }
 
-  const title = `Don moi #${order.orderCode}`;
-  const body = `${order.customerName} vua dat ${formatCurrency(order.totalAmount)} luc ${formatDateTime(order.createdAt)}.`;
+  const title = `Đơn mới #${order.orderCode}`;
+  const body = `${order.customerName} vừa đặt ${formatCurrency(order.totalAmount)} lúc ${formatDateTime(order.createdAt)}.`;
   const options = {
     body,
     tag: `order-${order.id}`,
@@ -218,7 +215,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
   const [isRefreshing, startTransition] = useTransition();
   const latestOrderIdRef = useRef<string | null>(initialLatestOrder?.id ?? null);
   const latestOrderCodeRef = useRef(initialLatestOrder?.orderCode ?? 0);
-  const baseTitleRef = useRef("Phee Juice Tran Cung");
+  const baseTitleRef = useRef("Phee Juice Trần Cung");
   const audioContextRef = useRef<AudioContext | null>(null);
   const serviceWorkerRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
   const soundEnabledRef = useRef(false);
@@ -269,10 +266,10 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
     try {
       window.localStorage.setItem(LAST_AUTO_PRINTED_ORDER_KEY, order.id);
       const printableOrder = await printOrderById(order.id);
-      setPrintMessage(`Da mo hop thoai in cho don #${printableOrder.orderCode}.`);
+      setPrintMessage(`Đã mở hộp thoại in cho đơn #${printableOrder.orderCode}.`);
     } catch (error) {
       window.localStorage.removeItem(LAST_AUTO_PRINTED_ORDER_KEY);
-      setPrintMessage(error instanceof Error ? error.message : "Khong the tu dong in don moi.");
+      setPrintMessage(error instanceof Error ? error.message : "Không thể tự động in đơn mới.");
     }
   };
 
@@ -281,7 +278,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
       return;
     }
 
-    document.title = newOrderCount > 0 ? `(${newOrderCount}) Don moi | ${baseTitleRef.current}` : baseTitleRef.current;
+    document.title = newOrderCount > 0 ? `(${newOrderCount}) Đơn mới | ${baseTitleRef.current}` : baseTitleRef.current;
 
     return () => {
       document.title = baseTitleRef.current;
@@ -334,7 +331,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
           latestOrderCodeRef.current = realtimeOrder.orderCode;
           setLatestOrder(realtimeOrder);
           setNewOrderCount((currentCount) => currentCount + 1);
-          setAnnouncement(`Co don moi #${realtimeOrder.orderCode} tu ${realtimeOrder.customerName}. Danh sach don da duoc cap nhat.`);
+          setAnnouncement(`Có đơn mới #${realtimeOrder.orderCode} từ ${realtimeOrder.customerName}. Danh sách đơn đã được cập nhật.`);
 
           if (soundEnabledRef.current) {
             void playNotificationSound(audioContextRef).catch(() => false);
@@ -364,7 +361,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
 
         if (isMounted) {
           setPushState("error");
-          setPushError("Khong the khoi tao push tren thiet bi nay.");
+          setPushError("Không thể khởi tạo push trên thiết bị này.");
         }
       }
     };
@@ -412,7 +409,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
         if (latestIncomingOrder) {
           latestOrderIdRef.current = latestIncomingOrder.id;
           latestOrderCodeRef.current = latestIncomingOrder.orderCode;
-          setAnnouncement(`Co don moi #${latestIncomingOrder.orderCode} tu ${latestIncomingOrder.customerName}. Danh sach don da duoc cap nhat.`);
+          setAnnouncement(`Có đơn mới #${latestIncomingOrder.orderCode} từ ${latestIncomingOrder.customerName}. Danh sách đơn đã được cập nhật.`);
 
           if (soundEnabledRef.current) {
             void playNotificationSound(audioContextRef).catch(() => false);
@@ -460,7 +457,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
   const syncPushToken = async (requestPermission: boolean) => {
     if (!isFirebaseWebPushConfigured()) {
       setPushState("unconfigured");
-      setPushError("Thieu bien moi truong Firebase Web Push.");
+      setPushError("Thiếu biến môi trường Firebase Web Push.");
       return false;
     }
 
@@ -503,7 +500,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
 
       if (!vapidKey) {
         setPushState("unconfigured");
-        setPushError("Thieu VAPID key cho Firebase Web Push.");
+        setPushError("Thiếu VAPID key cho Firebase Web Push.");
         return false;
       }
 
@@ -515,7 +512,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
 
       if (!token) {
         setPushState("error");
-        setPushError("Khong lay duoc FCM token tren trinh duyet nay.");
+        setPushError("Không lấy được FCM token trên trình duyệt này.");
         return false;
       }
 
@@ -542,10 +539,10 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
       if (!response.ok) {
         if (response.status === 503) {
           setPushState("unconfigured");
-          setPushError("Server chua duoc cau hinh Firebase Admin.");
+          setPushError("Server chưa được cấu hình Firebase Admin.");
         } else {
           setPushState("error");
-          setPushError("Dang ky token push that bai.");
+          setPushError("Đăng ký token push thất bại.");
         }
 
         return false;
@@ -563,7 +560,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
     } catch (error) {
       console.error("Failed to register FCM push token", error);
       setPushState("error");
-      setPushError("Khong dang ky duoc push notification.");
+      setPushError("Không đăng ký được push notification.");
       return false;
     }
   };
@@ -602,95 +599,95 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
     const nextValue = !autoPrintEnabled;
     window.localStorage.setItem(AUTO_PRINT_PREFERENCE_KEY, String(nextValue));
     setAutoPrintEnabled(nextValue);
-    setPrintMessage(nextValue ? "Tu dong in da bat. Don moi se mo hop thoai in ngay khi nhan duoc." : "Tu dong in da tat.");
+    setPrintMessage(nextValue ? "Tự động in đã bật. Đơn mới sẽ mở hộp thoại in ngay khi nhận được." : "Tự động in đã tắt.");
   };
 
   const pushStatusText =
     pushState === "enabled"
-      ? "Push dien thoai da san sang"
+      ? "Push điện thoại đã sẵn sàng"
       : pushState === "registering"
-        ? "Dang dang ky push..."
+        ? "Đang đăng ký push..."
         : pushState === "disabled"
-          ? "Push chua duoc cap quyen"
+          ? "Push chưa được cấp quyền"
           : pushState === "unconfigured"
-            ? "Firebase Push chua cau hinh xong"
+            ? "Firebase Push chưa cấu hình xong"
             : pushState === "unsupported"
-              ? "Thiet bi trinh duyet nay khong ho tro FCM"
+              ? "Thiết bị trình duyệt này không hỗ trợ FCM"
               : pushState === "error"
-                ? "Co loi khi dang ky push"
-                : "Dang kiem tra push";
+                ? "Có lỗi khi đăng ký push"
+                : "Đang kiểm tra push";
 
   return (
     <section className="surface p-5 sm:p-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-orange-600">Thong bao don moi</p>
-          <h2 className="mt-2 text-2xl font-bold">Theo doi don hang theo thoi gian gan thuc</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-stone-500">
-            Trang nay vua polling don moi, vua co the dang ky Firebase Cloud Messaging de gui push nen cho thiet bi admin. Khi push hoat dong, thong bao se den nhanh hon va khong phu thuoc viec tab dang mo.
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <div className="max-w-3xl">
+          <p className="text-sm uppercase tracking-[0.2em] text-orange-600">Thông báo đơn mới</p>
+          <h2 className="mt-2 text-2xl font-bold">Theo dõi đơn hàng theo thời gian gần thực</h2>
+          <p className="mt-2 text-sm leading-6 text-stone-500">
+            Trang này vừa polling đơn mới, vừa có thể đăng ký Firebase Cloud Messaging để gửi push nền cho thiết bị admin. Khi push hoạt động, thông báo sẽ đến nhanh hơn và không phụ thuộc việc tab đang mở.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          <div className="rounded-3xl bg-stone-50 px-5 py-4">
-            <p className="text-sm text-stone-500">Don moi cho xu ly</p>
-            <p className="text-2xl font-bold text-orange-600">{newOrderCount}</p>
-          </div>
-
-          <button
-            type="button"
-            className="button-secondary gap-2"
-            onClick={() =>
-              startTransition(() => {
-                router.refresh();
-              })
-            }
-            disabled={isRefreshing}
-          >
-            <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-            {isRefreshing ? "Dang lam moi..." : "Lam moi ngay"}
-          </button>
-
-          {permission === "default" ? (
-            <button type="button" className="button-secondary gap-2" onClick={requestNotificationPermission}>
-              <Bell className="h-4 w-4" />
-              Cap quyen thong bao
-            </button>
-          ) : null}
-
-          <button
-            type="button"
-            className={pushState === "enabled" ? "button-primary gap-2" : "button-secondary gap-2"}
-            onClick={() => {
-              void syncPushToken(true);
-            }}
-            disabled={pushState === "registering" || pushState === "unsupported"}
-          >
-            {pushState === "enabled" ? <BellRing className="h-4 w-4" /> : <Smartphone className="h-4 w-4" />}
-            {pushState === "enabled" ? "Push da bat" : pushState === "registering" ? "Dang bat push..." : "Bat push dien thoai"}
-          </button>
-
-          <button
-            type="button"
-            className={soundEnabled ? "button-primary gap-2" : "button-secondary gap-2"}
-            onClick={() => {
-              void toggleSoundAlerts();
-            }}
-            disabled={!isSoundSupported}
-          >
-            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            {isSoundSupported ? (soundEnabled ? "Am thanh da bat" : "Bat am thanh canh bao") : "Thiet bi khong ho tro am thanh"}
-          </button>
-
-          <button
-            type="button"
-            className={autoPrintEnabled ? "button-primary gap-2" : "button-secondary gap-2"}
-            onClick={toggleAutoPrint}
-          >
-            <Printer className="h-4 w-4" />
-            {autoPrintEnabled ? "Tu dong in da bat" : "Bat tu dong in"}
-          </button>
+        <div className="rounded-2xl bg-stone-50 px-5 py-4 text-sm text-stone-600">
+          <p className="text-sm text-stone-500">Đơn mới chờ xử lý</p>
+          <p className="mt-1 text-2xl font-bold text-orange-600">{newOrderCount}</p>
         </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button
+          type="button"
+          className="button-secondary gap-2"
+          onClick={() =>
+            startTransition(() => {
+              router.refresh();
+            })
+          }
+          disabled={isRefreshing}
+        >
+          <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+          {isRefreshing ? "Đang làm mới..." : "Làm mới ngay"}
+        </button>
+
+        {permission === "default" ? (
+          <button type="button" className="button-secondary gap-2" onClick={requestNotificationPermission}>
+            <Bell className="h-4 w-4" />
+            Cấp quyền thông báo
+          </button>
+        ) : null}
+
+        <button
+          type="button"
+          className={pushState === "enabled" ? "button-primary gap-2" : "button-secondary gap-2"}
+          onClick={() => {
+            void syncPushToken(true);
+          }}
+          disabled={pushState === "registering" || pushState === "unsupported"}
+        >
+          {pushState === "enabled" ? <BellRing className="h-4 w-4" /> : <Smartphone className="h-4 w-4" />}
+          {pushState === "enabled" ? "Push đã bật" : pushState === "registering" ? "Đang bật push..." : "Bật push điện thoại"}
+        </button>
+
+        <button
+          type="button"
+          className={soundEnabled ? "button-primary gap-2" : "button-secondary gap-2"}
+          onClick={() => {
+            void toggleSoundAlerts();
+          }}
+          disabled={!isSoundSupported}
+        >
+          {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          {isSoundSupported ? (soundEnabled ? "Âm thanh đã bật" : "Bật âm thanh cảnh báo") : "Thiết bị không hỗ trợ âm thanh"}
+        </button>
+
+        <button
+          type="button"
+          className={autoPrintEnabled ? "button-primary gap-2" : "button-secondary gap-2"}
+          onClick={toggleAutoPrint}
+        >
+          <Printer className="h-4 w-4" />
+          {autoPrintEnabled ? "Tự động in đã bật" : "Bật tự động in"}
+        </button>
       </div>
 
       <div className="mt-4 rounded-3xl border border-stone-200 bg-white px-5 py-4 text-sm text-stone-600">
@@ -714,12 +711,12 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
       ) : null}
 
       <p className="mt-4 text-sm text-stone-500">
-        Push FCM se can them bo khoa Firebase trong env. Auto print se mo hop thoai in cua trinh duyet cho moi don moi, phu hop khi may admin dang mo san trang quan ly don.
+        Push FCM sẽ cần thêm bộ khóa Firebase trong env. Tự động in sẽ mở hộp thoại in của trình duyệt cho mỗi đơn mới, phù hợp khi máy admin đang mở sẵn trang quản lý đơn.
       </p>
 
       {latestOrder ? (
         <div className="mt-4 rounded-3xl bg-stone-50 px-5 py-4 text-sm text-stone-600">
-          <span className="font-semibold text-stone-900">Don gan nhat:</span> #{latestOrder.orderCode} - {latestOrder.customerName} - {formatCurrency(latestOrder.totalAmount)} - {formatDateTime(latestOrder.createdAt)}
+          <span className="font-semibold text-stone-900">Đơn gần nhất:</span> #{latestOrder.orderCode} - {latestOrder.customerName} - {formatCurrency(latestOrder.totalAmount)} - {formatDateTime(latestOrder.createdAt)}
         </div>
       ) : null}
     </section>

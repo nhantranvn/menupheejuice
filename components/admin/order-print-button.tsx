@@ -18,15 +18,15 @@ export function OrderPrintButton({ orderId }: { orderId: string }) {
           startTransition(async () => {
             try {
               await printOrderById(orderId);
-              setMessage("Da mo hop thoai in don.");
+              setMessage("Đã mở hộp thoại in đơn.");
             } catch (error) {
-              setMessage(error instanceof Error ? error.message : "Khong the in don hang luc nay.");
+              setMessage(error instanceof Error ? error.message : "Không thể in đơn hàng lúc này.");
             }
           })
         }
       >
         <Printer className="h-4 w-4" />
-        {isPending ? "Dang chuan bi ban in..." : "In don"}
+        {isPending ? "Đang chuẩn bị bản in..." : "In đơn"}
       </button>
       {message ? <p className="text-sm text-stone-500">{message}</p> : null}
     </div>

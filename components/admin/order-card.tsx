@@ -1,4 +1,4 @@
-﻿import type { OrderStatus } from "@prisma/client";
+import type { OrderStatus } from "@prisma/client";
 import { OrderPrintButton } from "@/components/admin/order-print-button";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { OrderSummaryCard } from "@/components/orders/order-summary-card";
@@ -37,10 +37,21 @@ type Props = {
 };
 
 export function OrderCard({ order }: Props) {
+  const statusCardClasses =
+    order.status === "NEW"
+      ? "border border-blue-200 shadow-[0_18px_40px_-28px_rgba(37,99,235,0.28)]"
+      : order.status === "PREPARING"
+        ? "border border-amber-200 shadow-[0_18px_40px_-28px_rgba(217,119,6,0.24)]"
+        : order.status === "COMPLETED"
+          ? "border border-emerald-200"
+          : "border border-rose-200";
+
   return (
     <OrderSummaryCard
       order={order}
+      title={`Đơn #${order.orderCode}`}
       customer={order.user}
+      className={statusCardClasses}
       actionSlot={
         <>
           <p className="mb-3 text-sm font-medium text-stone-600">Cập nhật trạng thái</p>

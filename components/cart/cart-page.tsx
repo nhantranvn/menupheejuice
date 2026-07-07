@@ -242,10 +242,12 @@ export function CartPage() {
               setPhoneNumber("");
               setDeliveryAddress("");
               setNote("");
-              const params = new URLSearchParams({
-                orderCode: String(result.orderCode),
-                totalAmount: String(result.totalAmount),
-              });
+              const params = new URLSearchParams();
+              params.set("orderCode", String(result.orderCode));
+              params.set("totalAmount", String(result.totalAmount));
+              if (result.orderId) {
+                params.set("orderId", result.orderId);
+              }
               router.push(`/orders/success?${params.toString()}`);
               router.refresh();
             });

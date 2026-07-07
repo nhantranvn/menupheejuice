@@ -2,12 +2,16 @@ export const dynamic = "force-dynamic";
 
 import Image from "next/image";
 import Link from "next/link";
+import { CheckCircle2, Clock3, MapPin, Phone, ReceiptText, UserRound } from "lucide-react";
 import { auth } from "@/auth";
+import { StatusBadge } from "@/components/admin/status-badge";
 import { buildPaymentQrUrl, getPaymentRecipient, parsePaymentAmount } from "@/lib/payment-qr";
-import { formatCurrency } from "@/lib/utils";
+import { prisma } from "@/lib/prisma";
+import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 type OrderSuccessPageProps = {
   searchParams: {
+    orderId?: string;
     orderCode?: string;
     totalAmount?: string;
   };
@@ -15,102 +19,229 @@ type OrderSuccessPageProps = {
 
 export default async function OrderSuccessPage({ searchParams }: OrderSuccessPageProps) {
   const session = await auth();
-  const totalAmount = parsePaymentAmount(searchParams.totalAmount);
+  const order =
+    searchParams.orderId
+      ? await prisma.order.findUnique({
+          where: { id: searchParams.orderId },
+          include: {
+            items: {
+              include: {
+                menuItem: {
+                  select: {
+                    name: true,
+                  },
+                },
+                toppings: {
+                  select: {
+                    name: true,
+                    price: true,
+                    quantity: true,
+                    lineTotal: true,
+                  },
+                },
+              },
+            },
+          },
+        })
+      : null;
+
+  const resolvedOrderCode = order ? String(order.orderCode) : searchParams.orderCode;
+  const totalAmount = order ? order.totalAmount : parsePaymentAmount(searchParams.totalAmount);
   const paymentRecipient = getPaymentRecipient();
-  const successBadgeText = "\u0110\u1eb7t m\u00f3n th\u00e0nh c\u00f4ng";
-  const successHeadingText = "Qu\u00e1n \u0111\u00e3 nh\u1eadn \u0111\u01b0\u1ee3c \u0111\u01a1n h\u00e0ng c\u1ee7a b\u1ea1n.";
-  const pendingOrderText = "\u0111ang \u0111\u01b0\u1ee3c t\u1ea1o";
-  const orderSummaryText =
-    "H\u00e3y l\u01b0u l\u1ea1i m\u00e3 n\u00e0y \u0111\u1ec3 qu\u00e1n h\u1ed7 tr\u1ee3 tra c\u1ee9u nhanh. N\u1ebfu b\u1ea1n \u0111\u00e3 \u0111\u0103ng nh\u1eadp tr\u01b0\u1edbc \u0111\u00f3, \u0111\u01a1n c\u0169ng s\u1ebd xu\u1ea5t hi\u1ec7n trong m\u1ee5c \u0111\u01a1n c\u1ee7a t\u00f4i.";
-  const paymentTitleText = "Qu\u00e9t m\u00e3 \u0111\u1ec3 thanh to\u00e1n";
-  const paymentMessageText = "C\u1ea3m \u01a1n b\u1ea1n \u0111\u00e3 \u0111\u1eb7t h\u00e0ng. S\u1ed1 ti\u1ec1n c\u1ea7n thanh to\u00e1n cho \u0111\u01a1n h\u00e0ng l\u00e0";
-  const bankLabelText = "Ng\u00e2n h\u00e0ng";
-  const accountNumberLabelText = "S\u1ed1 t\u00e0i kho\u1ea3n";
-  const accountNameLabelText = "Ch\u1ee7 t\u00e0i kho\u1ea3n";
-  const transferContentLabelText = "N\u1ed9i dung thanh to\u00e1n";
-  const qrAltText = "M\u00e3 QR thanh to\u00e1n \u0111\u01a1n h\u00e0ng";
-  const orderMoreText = "\u0110\u1eb7t th\u00eam m\u00f3n";
-  const myOrdersText = "Xem \u0111\u01a1n c\u1ee7a t\u00f4i";
-  const backToCartText = "Quay l\u1ea1i gi\u1ecf h\u00e0ng";
   const paymentQrUrl = totalAmount
     ? buildPaymentQrUrl({
         amount: totalAmount,
-        orderCode: searchParams.orderCode,
+        orderCode: resolvedOrderCode,
       })
     : null;
-  const transferContent = searchParams.orderCode
-    ? `thanh to\u00e1n h\u00f3a \u0111\u01a1n ${searchParams.orderCode}`
-    : "thanh to\u00e1n h\u00f3a \u0111\u01a1n";
+  const transferContent = resolvedOrderCode
+    ? `thanh toán hóa đơn ${resolvedOrderCode}`
+    : "thanh toán hóa đơn";
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 items-center py-10">
-      <section className="surface w-full p-8 text-center sm:p-10">
-        <span className="inline-flex rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">{successBadgeText}</span>
-        <h1 className="mt-5 text-4xl font-bold">{successHeadingText}</h1>
-        <p className="mt-4 text-lg leading-8 text-stone-600">
-          {"M\u00e3 \u0111\u01a1n c\u1ee7a b\u1ea1n l\u00e0"}{" "}
-          <span className="font-semibold text-stone-950">{searchParams.orderCode ? `#${searchParams.orderCode}` : pendingOrderText}</span>.
-          {" "}{orderSummaryText}
-        </p>
-
-        {totalAmount && paymentQrUrl ? (
-          <div className="mt-8 rounded-[2rem] border border-stone-200 bg-stone-50/80 p-5 text-left sm:p-6">
-            <div className="text-center">
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">{paymentTitleText}</p>
-              <p className="mt-3 text-base leading-7 text-stone-600 sm:text-lg">
-                {paymentMessageText}{" "}
-                <span className="font-semibold text-stone-950">{formatCurrency(totalAmount)}</span>.
-              </p>
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 py-8 sm:py-10">
+      <section className="surface overflow-hidden p-0">
+        <div className="grid lg:grid-cols-[minmax(0,1.15fr)_360px]">
+          <div className="p-6 sm:p-8 lg:p-10">
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Đặt món thành công</span>
             </div>
 
-            <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
-              <div className="space-y-3 rounded-[1.5rem] bg-white p-5 shadow-[0_18px_40px_-28px_rgba(28,25,23,0.28)]">
-                <div>
-                  <p className="text-sm text-stone-500">{bankLabelText}</p>
-                  <p className="mt-1 text-lg font-semibold text-stone-950">{paymentRecipient.bankName}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-stone-500">{accountNumberLabelText}</p>
-                  <p className="mt-1 text-lg font-semibold text-stone-950">{paymentRecipient.accountNumber}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-stone-500">{accountNameLabelText}</p>
-                  <p className="mt-1 text-lg font-semibold text-stone-950">{paymentRecipient.accountName}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-stone-500">{transferContentLabelText}</p>
-                  <p className="mt-1 text-sm font-medium text-stone-700">{transferContent}</p>
-                </div>
-              </div>
+            <h1 className="mt-5 max-w-2xl text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">
+              Quán đã nhận được đơn hàng của bạn.
+            </h1>
 
-              <div className="mx-auto w-full max-w-[320px] rounded-[1.75rem] bg-white p-4 shadow-[0_18px_40px_-28px_rgba(28,25,23,0.28)]">
+            <p className="mt-4 max-w-2xl text-base leading-7 text-stone-600 sm:text-lg">
+              Mã đơn của bạn là{" "}
+              <span className="font-semibold text-stone-950">{resolvedOrderCode ? `#${resolvedOrderCode}` : "đang được tạo"}</span>.
+              Hãy lưu lại mã này để quán hỗ trợ tra cứu nhanh.
+            </p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-stone-200 bg-white px-4 py-4">
+                <p className="text-sm text-stone-500">Trạng thái</p>
+                <div className="mt-2">{order ? <StatusBadge status={order.status} /> : <span className="text-sm font-medium text-stone-700">Đã ghi nhận</span>}</div>
+              </div>
+              <div className="rounded-2xl border border-stone-200 bg-white px-4 py-4">
+                <p className="text-sm text-stone-500">Tổng thanh toán</p>
+                <p className="mt-2 text-xl font-semibold text-orange-600">{totalAmount ? formatCurrency(totalAmount) : "Đang cập nhật"}</p>
+              </div>
+              <div className="rounded-2xl border border-stone-200 bg-white px-4 py-4">
+                <p className="text-sm text-stone-500">Thời gian tạo</p>
+                <p className="mt-2 text-sm font-medium text-stone-900">{order ? formatDateTime(order.createdAt) : "Vừa xong"}</p>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/menu" className="button-primary justify-center">
+                Đặt thêm món
+              </Link>
+              {session?.user ? (
+                <Link href="/orders" className="button-secondary justify-center">
+                  Xem đơn của tôi
+                </Link>
+              ) : (
+                <Link href="/cart" className="button-secondary justify-center">
+                  Quay lại giỏ hàng
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {totalAmount && paymentQrUrl ? (
+            <aside className="border-t border-stone-200 bg-stone-50/80 p-6 sm:p-8 lg:border-l lg:border-t-0">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">Quét mã để thanh toán</p>
+              <p className="mt-3 text-sm leading-6 text-stone-600">
+                Cảm ơn bạn đã đặt hàng. Số tiền cần thanh toán cho đơn hàng là{" "}
+                <span className="font-semibold text-stone-950">{formatCurrency(totalAmount)}</span>.
+              </p>
+
+              <div className="mt-5 rounded-[1.75rem] bg-white p-4 shadow-[0_18px_40px_-28px_rgba(28,25,23,0.28)]">
                 <Image
                   src={paymentQrUrl}
-                  alt={qrAltText}
+                  alt="Mã QR thanh toán đơn hàng"
                   width={320}
                   height={320}
                   className="mx-auto aspect-square w-full rounded-[1.25rem] object-contain"
                 />
               </div>
-            </div>
-          </div>
-        ) : null}
 
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href="/menu" className="button-primary">
-            {orderMoreText}
-          </Link>
-          {session?.user ? (
-            <Link href="/orders" className="button-secondary">
-              {myOrdersText}
-            </Link>
-          ) : (
-            <Link href="/cart" className="button-secondary">
-              {backToCartText}
-            </Link>
-          )}
+              <dl className="mt-5 space-y-3 text-sm">
+                <div className="flex items-start justify-between gap-4 border-b border-stone-200 pb-3">
+                  <dt className="text-stone-500">Ngân hàng</dt>
+                  <dd className="text-right font-medium text-stone-900">{paymentRecipient.bankName}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 border-b border-stone-200 pb-3">
+                  <dt className="text-stone-500">Số tài khoản</dt>
+                  <dd className="text-right font-medium text-stone-900">{paymentRecipient.accountNumber}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 border-b border-stone-200 pb-3">
+                  <dt className="text-stone-500">Chủ tài khoản</dt>
+                  <dd className="text-right font-medium text-stone-900">{paymentRecipient.accountName}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="text-stone-500">Nội dung thanh toán</dt>
+                  <dd className="max-w-[170px] text-right font-medium text-stone-900">{transferContent}</dd>
+                </div>
+              </dl>
+            </aside>
+          ) : null}
         </div>
       </section>
+
+      {order ? (
+        <section className="surface p-6 sm:p-8">
+          <div className="flex flex-col gap-3 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm uppercase tracking-[0.2em] text-stone-500">Chi tiết đơn hàng</p>
+              <h2 className="mt-2 text-2xl font-bold text-stone-950">Đơn #{order.orderCode}</h2>
+            </div>
+            <div className="text-sm text-stone-500">
+              Khách có thể xem lại thông tin món, địa chỉ nhận hàng và ghi chú ngay tại đây.
+            </div>
+          </div>
+
+          <div className="grid gap-6 pt-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="rounded-2xl bg-stone-50 px-4 py-4">
+                  <div className="flex items-center gap-2 text-sm text-stone-500">
+                    <UserRound className="h-4 w-4" />
+                    <span>Người nhận</span>
+                  </div>
+                  <p className="mt-2 font-semibold text-stone-950">{order.customerName}</p>
+                </div>
+                <div className="rounded-2xl bg-stone-50 px-4 py-4">
+                  <div className="flex items-center gap-2 text-sm text-stone-500">
+                    <Phone className="h-4 w-4" />
+                    <span>Số điện thoại</span>
+                  </div>
+                  <p className="mt-2 font-semibold text-stone-950">{order.phoneNumber}</p>
+                </div>
+                <div className="rounded-2xl bg-stone-50 px-4 py-4">
+                  <div className="flex items-center gap-2 text-sm text-stone-500">
+                    <Clock3 className="h-4 w-4" />
+                    <span>Thời gian tạo</span>
+                  </div>
+                  <p className="mt-2 font-semibold text-stone-950">{formatDateTime(order.createdAt)}</p>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 text-sm font-medium text-stone-700">
+                  <MapPin className="h-4 w-4 text-stone-500" />
+                  <span>Địa chỉ nhận hàng</span>
+                </div>
+                <p className="mt-3 rounded-2xl bg-stone-50 px-4 py-4 text-sm leading-6 text-stone-700">{order.deliveryAddress}</p>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 text-sm font-medium text-stone-700">
+                  <ReceiptText className="h-4 w-4 text-stone-500" />
+                  <span>Danh sách món đã đặt</span>
+                </div>
+                <div className="mt-3 divide-y divide-stone-200 rounded-2xl border border-stone-200">
+                  {order.items.map((item, index) => (
+                    <div key={`${order.id}-${index}`} className="px-4 py-4 sm:px-5">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-stone-950">
+                            {item.menuItem.name} <span className="font-normal text-stone-500">• {item.variantName}</span>
+                          </p>
+                          <p className="mt-1 text-sm text-stone-500">Số lượng: {item.quantity}</p>
+                          {item.toppings.length > 0 ? (
+                            <p className="mt-2 text-sm leading-6 text-stone-500">
+                              Topping: {item.toppings.map((topping) => `${topping.name} x${topping.quantity} (+${formatCurrency(topping.lineTotal)})`).join(", ")}
+                            </p>
+                          ) : null}
+                          {item.note ? <p className="mt-2 text-sm text-stone-500">Ghi chú món: {item.note}</p> : null}
+                        </div>
+                        <p className="shrink-0 text-base font-semibold text-stone-950">{formatCurrency(item.quantity * item.unitPrice)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <aside className="space-y-4">
+              <div className="rounded-2xl bg-stone-50 px-5 py-5">
+                <p className="text-sm text-stone-500">Ghi chú đơn hàng</p>
+                <p className="mt-3 text-sm leading-6 text-stone-700">{order.note || "Không có ghi chú cho đơn này."}</p>
+              </div>
+
+              <div className="rounded-2xl border border-orange-200 bg-orange-50 px-5 py-5">
+                <p className="text-sm text-orange-700">Tổng thanh toán</p>
+                <p className="mt-2 text-3xl font-bold text-orange-600">{formatCurrency(order.totalAmount)}</p>
+                <p className="mt-2 text-sm leading-6 text-orange-800/80">
+                  Vui lòng giữ lại mã đơn và nội dung thanh toán để quán đối chiếu nhanh.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

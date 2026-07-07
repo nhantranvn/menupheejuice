@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
@@ -9,13 +9,13 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
   const session = await auth();
 
   if (session?.user?.role !== "ADMIN") {
-    return { ok: false, error: "Ban khong co quyen cap nhat trang thai don hang." };
+    return { ok: false, error: "Bạn không có quyền cập nhật trạng thái đơn hàng." };
   }
 
   const parsed = updateOrderStatusSchema.safeParse(input);
 
   if (!parsed.success) {
-    return { ok: false, error: "Du lieu cap nhat khong hop le." };
+    return { ok: false, error: "Dữ liệu cập nhật không hợp lệ." };
   }
 
   await prisma.order.update({
@@ -27,4 +27,3 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
 
   return { ok: true };
 }
-
