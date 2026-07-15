@@ -1,4 +1,5 @@
 import { StatusBadge } from "@/components/admin/status-badge";
+import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
 import { cn, formatCurrency, formatDateTime } from "@/lib/utils";
 import type { OrderStatus } from "@prisma/client";
 
@@ -76,7 +77,7 @@ export function OrderSummaryCard({ order, title, customer, actionSlot, className
                 <div key={`${order.id}-${index}`} className="rounded-2xl bg-stone-50 px-4 py-3 text-sm">
                   <div className="flex items-center justify-between gap-4">
                     <span>
-                      {item.menuItem.name} • {item.variantName} x {item.quantity}
+                      {item.menuItem.name} • {getMenuVariantDisplayName(item.variantName)} x {item.quantity}
                     </span>
                     <span className="font-medium">{formatCurrency(item.quantity * item.unitPrice)}</span>
                   </div>

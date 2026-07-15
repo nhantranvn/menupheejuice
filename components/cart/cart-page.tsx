@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { createOrderAction } from "@/lib/actions/order";
 import { useCart } from "@/components/cart/cart-provider";
 import { resolveMenuItemImageUrl } from "@/lib/menu-item-images";
+import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
 import { formatCurrency } from "@/lib/utils";
 
 export function CartPage() {
@@ -70,7 +71,7 @@ export function CartPage() {
                         <div className="min-w-0">
                           <p className="text-xl font-semibold leading-tight text-stone-950 sm:text-2xl">{item.name}</p>
                           <p className="mt-1 text-sm text-stone-500">
-                            {item.variantName} • {formatCurrency(item.basePrice)}
+                            {getMenuVariantDisplayName(item.variantName, item.sizeMl)} • {formatCurrency(item.basePrice)}
                           </p>
                           {item.toppings.length > 0 ? (
                             <p className="mt-2 text-sm leading-6 text-stone-500">

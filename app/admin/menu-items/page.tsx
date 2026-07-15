@@ -12,6 +12,7 @@ import { MenuItemImageForm } from "@/components/admin/menu-item-image-form";
 import { MenuItemPriceForm } from "@/components/admin/menu-item-price-form";
 import { MenuItemPreviewImage } from "@/components/admin/menu-item-preview-image";
 import { STARTER_MENU, STARTER_MENU_TOTAL_ITEMS } from "@/lib/constants/starter-menu";
+import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
 import { prisma } from "@/lib/prisma";
 
 function hasCatalogImage(imageUrl: string | null) {
@@ -217,7 +218,7 @@ export default async function AdminMenuItemsPage() {
                     </div>
 
                     <p className="text-sm text-stone-500">
-                      Size: {item.variants.map((variant) => `${variant.name} (${variant.price.toLocaleString("vi-VN")}đ)`).join(" • ")}
+                      Size: {item.variants.map((variant) => `${getMenuVariantDisplayName(variant.name, variant.sizeMl)} (${variant.price.toLocaleString("vi-VN")}đ)`).join(" • ")}
                     </p>
                   </div>
 

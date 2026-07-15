@@ -40,7 +40,7 @@ export function ManualMenuItemForm({ categories }: Props) {
       <h2 className="mt-2 text-2xl font-bold">Thêm món mới vào menu</h2>
       <p className="mt-3 max-w-3xl text-stone-600">
         Dùng form này khi bạn muốn thêm nhanh món mới bằng tay. Hệ thống sẽ tự tạo sẵn 2 size mặc định:
-        cốc 500ml giá 30.000đ và cốc 700ml giá 40.000đ.
+        size M giá 30.000đ và size L giá 40.000đ.
       </p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">

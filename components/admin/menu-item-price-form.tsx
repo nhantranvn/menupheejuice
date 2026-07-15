@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Banknote } from "lucide-react";
 import { updateMenuItemPricesAction } from "@/lib/actions/menu-items";
+import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
 
 type Props = {
   menuItemId: string;
@@ -28,7 +29,7 @@ export function MenuItemPriceForm({ menuItemId, variants }: Props) {
           {variants.map((variant) => (
             <div key={variant.id} className="flex items-center gap-3">
               <label htmlFor={`price-${variant.id}`} className="min-w-[80px] text-sm text-stone-600">
-                {variant.name}
+                {getMenuVariantDisplayName(variant.name)}
               </label>
               <div className="relative flex-1">
                 <input

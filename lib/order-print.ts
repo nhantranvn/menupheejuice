@@ -1,3 +1,4 @@
+import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 export const AUTO_PRINT_PREFERENCE_KEY = "admin-order-auto-print-enabled";
@@ -76,7 +77,7 @@ export function buildOrderPrintDocument(order: PrintableOrder) {
       return `
         <div class="item">
           <div class="row strong">
-            <span>${escapeHtml(item.menuItem.name)} - ${escapeHtml(item.variantName)} x ${item.quantity}</span>
+            <span>${escapeHtml(item.menuItem.name)} - ${escapeHtml(getMenuVariantDisplayName(item.variantName))} x ${item.quantity}</span>
             <span>${escapeHtml(formatCurrency(item.quantity * item.unitPrice))}</span>
           </div>
           ${toppingsMarkup}

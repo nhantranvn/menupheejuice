@@ -33,7 +33,7 @@ export function MenuItemCard({ item, toppings }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
   const { items } = useCart();
   const baseVariant = item.variants.find((variant) => variant.sizeMl === 500) ?? item.variants[0];
-  const displayDescription = MENU_DESCRIPTION_BY_NAME[item.name] ?? item.description ?? "Chọn topping và upsize 700ml khi mở món này.";
+  const displayDescription = MENU_DESCRIPTION_BY_NAME[item.name] ?? item.description ?? "Chọn topping và up size L khi mở món này.";
   const resolvedImageUrl = useMemo(() => resolveMenuItemImageUrl(item.imageUrl), [item.imageUrl]);
   const selectedCount = items.reduce((sum, cartItem) => (cartItem.menuItemId === item.id ? sum + cartItem.quantity : sum), 0);
 

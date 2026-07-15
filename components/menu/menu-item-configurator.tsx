@@ -5,6 +5,7 @@ import { Minus, Plus, ShoppingCart, X } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
 import { MENU_DESCRIPTION_BY_NAME } from "@/lib/menu-descriptions";
 import { resolveMenuItemImageUrl } from "@/lib/menu-item-images";
+import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
 import { formatCurrency } from "@/lib/utils";
 
 type Props = {
@@ -64,6 +65,8 @@ export function MenuItemConfigurator({ item, toppings, trigger, disabled = false
   const upsizedVariant = item.variants.find((variant) => variant.sizeMl === 700) ?? item.variants[item.variants.length - 1];
   const displayDescription = MENU_DESCRIPTION_BY_NAME[item.name] ?? item.description ?? "";
   const resolvedImageUrl = useMemo(() => resolveMenuItemImageUrl(item.imageUrl), [item.imageUrl]);
+  const baseVariantLabel = getMenuVariantDisplayName(baseVariant?.name, baseVariant?.sizeMl);
+  const upsizedVariantLabel = getMenuVariantDisplayName(upsizedVariant?.name, upsizedVariant?.sizeMl);
 
   const selectedToppings = toppings
     .map((topping) => {
@@ -197,6 +200,44 @@ export function MenuItemConfigurator({ item, toppings, trigger, disabled = false
                 <section className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
+                      <p className="text-[1.75rem] font-semibold leading-tight text-stone-950">Up size to uống đã khát</p>
+                    </div>
+                    <span className="rounded-full bg-stone-100 px-3 py-2 text-sm font-medium text-stone-500">Không bắt buộc, tối đa 1</span>
+                  </div>
+
+                  <div className="space-y-3 rounded-[1.75rem] border border-stone-200 bg-white p-3">
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      className={`flex w-full items-center justify-between rounded-2xl border px-4 py-4 text-left transition ${selectedVariant?.id === baseVariant?.id ? "border-emerald-500 bg-emerald-50" : "border-stone-200 bg-white hover:border-stone-300"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+                      onClick={() => setSelectedVariantId(baseVariant?.id ?? "")}
+                    >
+                      <div>
+                        <p className="text-lg font-semibold text-stone-900">{baseVariantLabel}</p>
+                        <p className="mt-1 text-sm text-stone-500">Giá gốc của món</p>
+                      </div>
+                      <span className="text-lg font-semibold text-stone-900">{formatCurrency(baseVariant?.price ?? 0)}</span>
+                    </button>
+                    {upsizedVariant && baseVariant && upsizedVariant.id !== baseVariant.id ? (
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        className={`flex w-full items-center justify-between rounded-2xl border px-4 py-4 text-left transition ${selectedVariant?.id === upsizedVariant.id ? "border-emerald-500 bg-emerald-50" : "border-stone-200 bg-white hover:border-stone-300"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+                        onClick={() => setSelectedVariantId(upsizedVariant.id)}
+                      >
+                        <div>
+                          <p className="text-lg font-semibold text-stone-900">{upsizedVariantLabel}</p>
+                          <p className="mt-1 text-sm text-stone-500">{`Thêm ${formatCurrency(upsizedVariant.price - baseVariant.price)} để lên ${upsizedVariantLabel}`}</p>
+                        </div>
+                        <span className="text-lg font-semibold text-emerald-700">+{formatCurrency(upsizedVariant.price - baseVariant.price)}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                </section>
+
+                <section className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
                       <p className="text-[1.75rem] font-semibold leading-tight text-stone-950">Thêm topping nhai tóp tép</p>
                       <p className="mt-1 text-sm text-stone-500">Không bắt buộc, tối đa 10 phần</p>
                     </div>
@@ -245,44 +286,6 @@ export function MenuItemConfigurator({ item, toppings, trigger, disabled = false
                         </div>
                       );
                     })}
-                  </div>
-                </section>
-
-                <section className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[1.75rem] font-semibold leading-tight text-stone-950">Up size to uống đã khát</p>
-                    </div>
-                    <span className="rounded-full bg-stone-100 px-3 py-2 text-sm font-medium text-stone-500">Không bắt buộc, tối đa 1</span>
-                  </div>
-
-                  <div className="space-y-3 rounded-[1.75rem] border border-stone-200 bg-white p-3">
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      className={`flex w-full items-center justify-between rounded-2xl border px-4 py-4 text-left transition ${selectedVariant?.id === baseVariant?.id ? "border-emerald-500 bg-emerald-50" : "border-stone-200 bg-white hover:border-stone-300"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
-                      onClick={() => setSelectedVariantId(baseVariant?.id ?? "")}
-                    >
-                      <div>
-                        <p className="text-lg font-semibold text-stone-900">{baseVariant?.name ?? "Cốc tiêu chuẩn"}</p>
-                        <p className="mt-1 text-sm text-stone-500">Giá gốc của món</p>
-                      </div>
-                      <span className="text-lg font-semibold text-stone-900">{formatCurrency(baseVariant?.price ?? 0)}</span>
-                    </button>
-                    {upsizedVariant && baseVariant && upsizedVariant.id !== baseVariant.id ? (
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        className={`flex w-full items-center justify-between rounded-2xl border px-4 py-4 text-left transition ${selectedVariant?.id === upsizedVariant.id ? "border-emerald-500 bg-emerald-50" : "border-stone-200 bg-white hover:border-stone-300"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
-                        onClick={() => setSelectedVariantId(upsizedVariant.id)}
-                      >
-                        <div>
-                          <p className="text-lg font-semibold text-stone-900">{upsizedVariant.name}</p>
-                          <p className="mt-1 text-sm text-stone-500">{`Thêm ${formatCurrency(upsizedVariant.price - baseVariant.price)} để lên cốc lớn 700ml`}</p>
-                        </div>
-                        <span className="text-lg font-semibold text-emerald-700">+{formatCurrency(upsizedVariant.price - baseVariant.price)}</span>
-                      </button>
-                    ) : null}
                   </div>
                 </section>
 

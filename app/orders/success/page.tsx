@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock3, MapPin, Phone, ReceiptText, UserRound } from "lucide-react";
 import { auth } from "@/auth";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
 import { buildPaymentQrUrl, getPaymentRecipient, parsePaymentAmount } from "@/lib/payment-qr";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -207,7 +208,7 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
                           <p className="font-semibold text-stone-950">
-                            {item.menuItem.name} <span className="font-normal text-stone-500">• {item.variantName}</span>
+                            {item.menuItem.name} <span className="font-normal text-stone-500">• {getMenuVariantDisplayName(item.variantName)}</span>
                           </p>
                           <p className="mt-1 text-sm text-stone-500">Số lượng: {item.quantity}</p>
                           {item.toppings.length > 0 ? (

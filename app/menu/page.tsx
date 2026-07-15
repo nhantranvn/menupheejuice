@@ -142,7 +142,7 @@ export default async function MenuPage() {
             <p className="text-sm uppercase tracking-[0.2em] text-orange-600">PHEE JUICE MENU</p>
             <div className="mt-3 flex flex-col gap-4">
               <div>
-                <h1 className="text-3xl font-bold text-stone-950 sm:text-4xl">Chạm vào món để chọn topping và upsize 700ml</h1>
+                <h1 className="text-3xl font-bold text-stone-950 sm:text-4xl">Chạm vào món để chọn topping và size cốc</h1>
                 <p className="mt-3 max-w-3xl text-stone-600">
                   Khách có thể xem menu và đặt trực tiếp không cần đăng nhập. Món nào hết hàng vẫn sẽ hiện trong menu để dễ theo dõi,
                   nhưng sẽ không thể thêm vào giỏ cho đến khi quán mở bán lại.
