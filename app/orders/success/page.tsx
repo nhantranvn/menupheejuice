@@ -58,6 +58,7 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
   const transferContent = resolvedOrderCode
     ? `thanh toán hóa đơn ${resolvedOrderCode}`
     : "thanh toán hóa đơn";
+  const totalItemQuantity = order?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 py-8 sm:py-10">
@@ -198,9 +199,14 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
               </div>
 
               <div>
-                <div className="flex items-center gap-2 text-sm font-medium text-stone-700">
-                  <ReceiptText className="h-4 w-4 text-stone-500" />
-                  <span>Danh sách món đã đặt</span>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-stone-700">
+                    <ReceiptText className="h-4 w-4 text-stone-500" />
+                    <span>Danh sách món đã đặt</span>
+                  </div>
+                  <span className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-600">
+                    Tổng số món: {totalItemQuantity}
+                  </span>
                 </div>
                 <div className="mt-3 divide-y divide-stone-200 rounded-2xl border border-stone-200">
                   {order.items.map((item, index) => (

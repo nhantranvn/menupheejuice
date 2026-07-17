@@ -40,6 +40,8 @@ type Props = {
 };
 
 export function OrderSummaryCard({ order, title, customer, actionSlot, className }: Props) {
+  const totalItemQuantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
     <article className={cn("surface p-6", className)}>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
@@ -71,7 +73,12 @@ export function OrderSummaryCard({ order, title, customer, actionSlot, className
             <p className="mt-1 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">{order.deliveryAddress}</p>
           </div>
           <div>
-            <p className="text-sm text-stone-500">Danh sách món</p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-stone-500">Danh sách món</p>
+              <span className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-600">
+                Tổng số món: {totalItemQuantity}
+              </span>
+            </div>
             <div className="mt-3 space-y-2">
               {order.items.map((item, index) => (
                 <div key={`${order.id}-${index}`} className="rounded-2xl bg-stone-50 px-4 py-3 text-sm">
