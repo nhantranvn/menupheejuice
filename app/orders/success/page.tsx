@@ -6,7 +6,7 @@ import { CheckCircle2, Clock3, MapPin, Phone, ReceiptText, UserRound } from "luc
 import { auth } from "@/auth";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
-import { buildPaymentQrUrl, getPaymentRecipient, parsePaymentAmount } from "@/lib/payment-qr";
+import { buildPaymentQrUrl, buildTransferContent, getPaymentRecipient, parsePaymentAmount } from "@/lib/payment-qr";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 
@@ -52,12 +52,10 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
   const paymentQrUrl = totalAmount
     ? buildPaymentQrUrl({
         amount: totalAmount,
-        orderCode: resolvedOrderCode,
+        customerName: order?.customerName,
       })
     : null;
-  const transferContent = resolvedOrderCode
-    ? `thanh toán hóa đơn ${resolvedOrderCode}`
-    : "thanh toán hóa đơn";
+  const transferContent = buildTransferContent(order?.customerName);
   const totalItemQuantity = order?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
   return (
