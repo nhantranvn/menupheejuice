@@ -3,16 +3,17 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import authConfig from "@/auth.config";
 import { prisma } from "@/lib/prisma";
 
-function getAdminEmails() {
-  return new Set(
-    (process.env.ADMIN_EMAIL ?? "")
-      .split(/[,\s;]+/)
-      .map((email) => email.trim().toLowerCase())
-      .filter(Boolean),
-  );
+function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
 }
 
-const adminEmails = getAdminEmails();
+const adminEmails = new Set(
+  (process.env.ADMIN_EMAIL ?? "")
+    .split(/[,\s;]+/)
+    .map((email) => normalizeEmail(email))
+    .filter(Boolean),
+);
+
 const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 const shouldUseDatabase = !isBuildPhase && Boolean(process.env.DATABASE_URL);
 
@@ -23,8 +24,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     strategy: "jwt",
   },
   callbacks: {
-    async signIn({ user }) {
-      if (!shouldUseDatabase) {
+    async signIn({ user, account }) {
+      if (account?.provider === "credentials") {
         return true;
       }
 
@@ -32,42 +33,80 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         return false;
       }
 
-      if (adminEmails.has(user.email.toLowerCase())) {
-        await prisma.user.upsert({
-          where: { email: user.email.toLowerCase() },
-          update: {
-            role: "ADMIN",
-            name: user.name ?? undefined,
-            image: user.image ?? undefined,
-          },
-          create: {
-            email: user.email.toLowerCase(),
-            name: user.name ?? "",
-            image: user.image,
-            role: "ADMIN",
-          },
-        });
+      const email = normalizeEmail(user.email);
+
+      if (adminEmails.has(email)) {
+        try {
+          await prisma.user.upsert({
+            where: { email },
+            update: {
+              role: "ADMIN",
+              name: user.name ?? undefined,
+              image: user.image ?? undefined,
+            },
+            create: {
+              email,
+              name: user.name ?? "",
+              image: user.image,
+              role: "ADMIN",
+            },
+          });
+        } catch (error) {
+          if (process.env.NODE_ENV !== "production") {
+            console.warn("Admin user upsert skipped: database unavailable.", error);
+          }
+        }
       }
 
       return true;
     },
     async jwt({ token, user, trigger, session }) {
-      if (!shouldUseDatabase) {
-        return token;
+      const tokenEmail = typeof token.email === "string" ? normalizeEmail(token.email) : null;
+
+      if (user?.id) {
+        token.sub = user.id;
+      }
+
+      if (user?.role) {
+        token.role = user.role;
+      }
+
+      if (user?.name) {
+        token.name = user.name;
+      }
+
+      if (user?.image) {
+        token.picture = user.image;
       }
 
       if (user?.email) {
-        const existingUser = await prisma.user.findUnique({
-          where: { email: user.email.toLowerCase() },
-          select: { id: true, role: true, name: true, email: true, image: true },
-        });
+        const email = normalizeEmail(user.email);
+        token.email = email;
 
-        if (existingUser) {
-          token.sub = existingUser.id;
-          token.role = existingUser.role;
-          token.name = existingUser.name;
-          token.email = existingUser.email;
-          token.picture = existingUser.image;
+        if (adminEmails.has(email)) {
+          token.role = "ADMIN";
+          token.sub = token.sub ?? email;
+        }
+
+        try {
+          const existingUser = shouldUseDatabase
+            ? await prisma.user.findUnique({
+                where: { email },
+                select: { id: true, role: true, name: true, email: true, image: true },
+              })
+            : null;
+
+          if (existingUser) {
+            token.sub = existingUser.id;
+            token.role = existingUser.role;
+            token.name = existingUser.name;
+            token.email = existingUser.email;
+            token.picture = existingUser.image;
+          }
+        } catch (error) {
+          if (process.env.NODE_ENV !== "production") {
+            console.warn("Auth user lookup skipped: database unavailable.", error);
+          }
         }
       }
 
@@ -76,28 +115,48 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         token.picture = session.user.image;
       }
 
-      if (!token.sub && token.email) {
-        const currentUser = await prisma.user.findUnique({
-          where: { email: token.email.toLowerCase() },
-          select: { id: true, role: true },
-        });
+      if (!token.sub && tokenEmail) {
+        try {
+          const currentUser = shouldUseDatabase
+            ? await prisma.user.findUnique({
+                where: { email: tokenEmail },
+                select: { id: true, role: true },
+              })
+            : null;
 
-        if (currentUser) {
-          token.sub = currentUser.id;
-          token.role = currentUser.role;
+          if (currentUser) {
+            token.sub = currentUser.id;
+            token.role = currentUser.role;
+          } else if (adminEmails.has(tokenEmail)) {
+            token.sub = tokenEmail;
+            token.role = "ADMIN";
+          }
+        } catch (error) {
+          if (adminEmails.has(tokenEmail)) {
+            token.sub = tokenEmail;
+            token.role = "ADMIN";
+          } else if (process.env.NODE_ENV !== "production") {
+            console.warn("Auth fallback used after DB lookup failed.", error);
+          }
         }
       }
+
+      token.role = (token.role as "ADMIN" | "CUSTOMER" | undefined) ?? "CUSTOMER";
 
       return token;
     },
     async session({ session, token }) {
-      if (!shouldUseDatabase) {
-        return session;
-      }
+      if (session.user) {
+        const tokenEmail = typeof token.email === "string" ? normalizeEmail(token.email) : null;
+        const isAdmin = tokenEmail ? adminEmails.has(tokenEmail) : false;
 
-      if (session.user && token.sub) {
-        session.user.id = token.sub;
-        session.user.role = (token.role as "ADMIN" | "CUSTOMER" | undefined) ?? "CUSTOMER";
+        session.user.id =
+          typeof token.sub === "string" && token.sub
+            ? token.sub
+            : isAdmin && tokenEmail
+              ? tokenEmail
+              : "";
+        session.user.role = (token.role as "ADMIN" | "CUSTOMER" | undefined) ?? (isAdmin ? "ADMIN" : "CUSTOMER");
         session.user.email = token.email ?? session.user.email ?? null;
         session.user.name = token.name ?? session.user.name;
         session.user.image = (token.picture as string | null | undefined) ?? session.user.image;

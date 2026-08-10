@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "fs";
 import path from "path";
 import { PrismaClient, UserRole } from "@prisma/client";
 import { STARTER_MENU, STARTER_TOPPINGS } from "@/lib/constants/starter-menu";
+import { hashPassword, normalizeUsername } from "@/lib/password-auth";
 
 function loadEnvFile() {
   const envPath = path.join(process.cwd(), ".env");
@@ -26,7 +27,7 @@ function loadEnvFile() {
     }
 
     const key = trimmed.slice(0, separatorIndex).trim();
-    const value = trimmed.slice(separatorIndex + 1).trim().replace(/^['\"]|['\"]$/g, "");
+    const value = trimmed.slice(separatorIndex + 1).trim().replace(/^['"]|['"]$/g, "");
 
     if (!process.env[key]) {
       process.env[key] = value;
@@ -45,16 +46,22 @@ function shouldReplaceImage(currentImageUrl: string | null | undefined) {
 
 async function main() {
   const adminEmail = process.env.ADMIN_EMAIL?.split(/[,\s;]+/).find(Boolean) ?? "admin@example.com";
+  const adminUsername = normalizeUsername("admin");
+  const adminPasswordHash = hashPassword("Nhan@#123");
 
   await prisma.user.upsert({
     where: { email: adminEmail },
     update: {
       name: "Quản trị viên",
       role: UserRole.ADMIN,
+      username: adminUsername,
+      passwordHash: adminPasswordHash,
     },
     create: {
       name: "Quản trị viên",
       email: adminEmail,
+      username: adminUsername,
+      passwordHash: adminPasswordHash,
       role: UserRole.ADMIN,
     },
   });
