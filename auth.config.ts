@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
+import { ensureAdminCredentialsUser, getAdminCredentialsConfig } from "@/lib/admin-credentials";
 import { prisma } from "@/lib/prisma";
 import { normalizeUsername, verifyPassword } from "@/lib/password-auth";
 
@@ -32,9 +33,14 @@ const authConfig = {
       async authorize(credentials) {
         const username = typeof credentials?.username === "string" ? normalizeUsername(credentials.username) : "";
         const password = typeof credentials?.password === "string" ? credentials.password : "";
+        const adminCredentials = getAdminCredentialsConfig();
 
         if (!username || !password) {
           return null;
+        }
+
+        if (username === adminCredentials.username) {
+          await ensureAdminCredentialsUser(prisma);
         }
 
         const user = await prisma.user.findUnique({

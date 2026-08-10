@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "fs";
 import path from "path";
 import { PrismaClient, UserRole } from "@prisma/client";
+import { getAdminCredentialsConfig } from "@/lib/admin-credentials";
 import { STARTER_MENU, STARTER_TOPPINGS } from "@/lib/constants/starter-menu";
-import { hashPassword, normalizeUsername } from "@/lib/password-auth";
+import { hashPassword } from "@/lib/password-auth";
 
 function loadEnvFile() {
   const envPath = path.join(process.cwd(), ".env");
@@ -45,22 +46,21 @@ function shouldReplaceImage(currentImageUrl: string | null | undefined) {
 }
 
 async function main() {
-  const adminEmail = process.env.ADMIN_EMAIL?.split(/[,\s;]+/).find(Boolean) ?? "admin@example.com";
-  const adminUsername = normalizeUsername("admin");
-  const adminPasswordHash = hashPassword("Nhan@#123");
+  const adminConfig = getAdminCredentialsConfig();
+  const adminPasswordHash = hashPassword(adminConfig.password);
 
   await prisma.user.upsert({
-    where: { email: adminEmail },
+    where: { email: adminConfig.email },
     update: {
       name: "Quản trị viên",
       role: UserRole.ADMIN,
-      username: adminUsername,
+      username: adminConfig.username,
       passwordHash: adminPasswordHash,
     },
     create: {
       name: "Quản trị viên",
-      email: adminEmail,
-      username: adminUsername,
+      email: adminConfig.email,
+      username: adminConfig.username,
       passwordHash: adminPasswordHash,
       role: UserRole.ADMIN,
     },
