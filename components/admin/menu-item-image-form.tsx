@@ -16,7 +16,7 @@ export function MenuItemImageForm({ menuItemId }: Props) {
   return (
     <form
       ref={formRef}
-      className="space-y-3"
+      className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
         setMessage(null);
@@ -38,14 +38,14 @@ export function MenuItemImageForm({ menuItemId }: Props) {
         name="image"
         type="file"
         accept="image/png,image/jpeg,image/webp"
-        className="input-field h-14 cursor-pointer text-sm file:mr-4 file:rounded-full file:border-0 file:bg-orange-50 file:px-4 file:py-2 file:font-medium file:text-orange-700"
+        className="input-field h-11 cursor-pointer rounded-xl px-2.5 py-1.5 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-orange-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-orange-500"
         required
       />
-      <button type="submit" className="button-secondary h-12 w-full px-4 text-sm" disabled={isPending}>
-        <ImagePlus className="mr-2 h-4 w-4" />
+      <button type="submit" className="button-secondary h-10 w-full px-4 py-1.5 text-xs sm:text-sm" disabled={isPending}>
+        <ImagePlus className="mr-1.5 h-3.5 w-3.5" />
         {isPending ? "Đang tải ảnh..." : "Cập nhật ảnh món"}
       </button>
-      {message ? <p className="rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">{message}</p> : null}
+      {message ? <p className="surface-sub-box rounded-xl px-3 py-2 text-xs font-semibold">{message}</p> : null}
     </form>
   );
 }

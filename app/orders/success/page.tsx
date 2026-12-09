@@ -63,7 +63,7 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
       <section className="surface overflow-hidden p-0">
         <div className="grid lg:grid-cols-[minmax(0,1.15fr)_360px]">
           <div className="p-6 sm:p-8 lg:p-10">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">
+            <div className="theme-banner-success inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
               <CheckCircle2 className="h-4 w-4" />
               <span>Đặt món thành công</span>
             </div>
@@ -72,6 +72,21 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
               Quán đã nhận được đơn hàng của bạn.
             </h1>
 
+            {/* Thông điệp hướng dẫn tương ứng theo cách nhận hàng */}
+            {order?.deliveryMethod === "CUSTOMER_PICKUP" || order?.deliveryAddress.includes("Nhận tại quán") ? (
+              <div className="theme-banner-success mt-4 rounded-2xl p-4 text-sm leading-relaxed">
+                🏪 <b>Bạn chọn tự ghé quán lấy:</b> Quán đang chuẩn bị đồ uống cho bạn. Hãy ghé <b>36 ngõ 120 Trần Cung</b> sau khoảng <b>15-20 phút</b> để lấy đồ uống tươi ngon nhé!
+              </div>
+            ) : order?.deliveryMethod === "CUSTOMER_BOOK_APP" || order?.deliveryAddress.includes("Khách tự đặt app") ? (
+              <div className="theme-banner-violet mt-4 rounded-2xl p-4 text-sm leading-relaxed">
+                🚗 <b>Bạn chọn tự đặt app xe (Grab/Be/Xanh):</b> Vui lòng dặn tài xế khi đến đọc đúng <b>Mã đơn #{resolvedOrderCode}</b> hoặc tên <b>{order?.customerName}</b> để quán giao đúng món nhé!
+              </div>
+            ) : (
+              <div className="theme-banner-info mt-4 rounded-2xl p-4 text-sm leading-relaxed">
+                🛵 <b>Bạn chọn nhờ tiệm đặt xe giùm:</b> Quán sẽ tra cước xe máy trên app và liên hệ với bạn theo số <b>{order?.phoneNumber}</b> để xác nhận phí ship trước khi gọi xe nhé!
+              </div>
+            )}
+
             <p className="mt-4 max-w-2xl text-base leading-7 text-stone-600 sm:text-lg">
               Mã đơn của bạn là{" "}
               <span className="font-semibold text-stone-950">{resolvedOrderCode ? `#${resolvedOrderCode}` : "đang được tạo"}</span>.
@@ -79,17 +94,17 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-stone-200 bg-white px-4 py-4">
-                <p className="text-sm text-stone-500">Trạng thái</p>
-                <div className="mt-2">{order ? <StatusBadge status={order.status} /> : <span className="text-sm font-medium text-stone-700">Đã ghi nhận</span>}</div>
+              <div className="surface-stat-box rounded-2xl px-4 py-4">
+                <p className="text-sm opacity-75">Trạng thái</p>
+                <div className="mt-2">{order ? <StatusBadge status={order.status} /> : <span className="text-sm font-medium">Đã ghi nhận</span>}</div>
               </div>
-              <div className="rounded-2xl border border-stone-200 bg-white px-4 py-4">
-                <p className="text-sm text-stone-500">Tổng thanh toán</p>
-                <p className="mt-2 text-xl font-semibold text-orange-600">{totalAmount ? formatCurrency(totalAmount) : "Đang cập nhật"}</p>
+              <div className="surface-stat-box rounded-2xl px-4 py-4">
+                <p className="text-sm opacity-75">Tổng thanh toán</p>
+                <p className="mt-2 text-xl font-bold text-orange-500">{totalAmount ? formatCurrency(totalAmount) : "Đang cập nhật"}</p>
               </div>
-              <div className="rounded-2xl border border-stone-200 bg-white px-4 py-4">
-                <p className="text-sm text-stone-500">Thời gian tạo</p>
-                <p className="mt-2 text-sm font-medium text-stone-900">{order ? formatDateTime(order.createdAt) : "Vừa xong"}</p>
+              <div className="surface-stat-box rounded-2xl px-4 py-4">
+                <p className="text-sm opacity-75">Thời gian tạo</p>
+                <p className="mt-2 text-sm font-semibold">{order ? formatDateTime(order.createdAt) : "Vừa xong"}</p>
               </div>
             </div>
 
@@ -110,14 +125,14 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
           </div>
 
           {totalAmount && paymentQrUrl ? (
-            <aside className="border-t border-stone-200 bg-stone-50/80 p-6 sm:p-8 lg:border-l lg:border-t-0">
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">Quét mã để thanh toán</p>
-              <p className="mt-3 text-sm leading-6 text-stone-600">
+            <aside className="surface-sub-box border-t border-stone-200 p-6 sm:p-8 lg:border-l lg:border-t-0">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-500">Quét mã để thanh toán</p>
+              <p className="mt-3 text-sm leading-6 opacity-80">
                 Cảm ơn bạn đã đặt hàng. Số tiền cần thanh toán cho đơn hàng là{" "}
-                <span className="font-semibold text-stone-950">{formatCurrency(totalAmount)}</span>.
+                <span className="font-bold">{formatCurrency(totalAmount)}</span>.
               </p>
 
-              <div className="mt-5 rounded-[1.75rem] bg-white p-4 shadow-[0_18px_40px_-28px_rgba(28,25,23,0.28)]">
+              <div className="theme-qr-box mt-5 rounded-[1.75rem] p-4 shadow-[0_18px_40px_-28px_rgba(28,25,23,0.28)]">
                 <Image
                   src={paymentQrUrl}
                   alt="Mã QR thanh toán đơn hàng"
@@ -236,10 +251,10 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
                 <p className="mt-3 text-sm leading-6 text-stone-700">{order.note || "Không có ghi chú cho đơn này."}</p>
               </div>
 
-              <div className="rounded-2xl border border-orange-200 bg-orange-50 px-5 py-5">
-                <p className="text-sm text-orange-700">Tổng thanh toán</p>
-                <p className="mt-2 text-3xl font-bold text-orange-600">{formatCurrency(order.totalAmount)}</p>
-                <p className="mt-2 text-sm leading-6 text-orange-800/80">
+              <div className="theme-banner-warning rounded-2xl px-5 py-5">
+                <p className="text-sm font-semibold opacity-85">Tổng thanh toán</p>
+                <p className="mt-2 text-3xl font-bold">{formatCurrency(order.totalAmount)}</p>
+                <p className="mt-2 text-sm leading-6 opacity-80">
                   Vui lòng giữ lại mã đơn và nội dung thanh toán để quán đối chiếu nhanh.
                 </p>
               </div>

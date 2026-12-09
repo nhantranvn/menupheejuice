@@ -2,11 +2,21 @@
 
 import { SessionProvider } from "next-auth/react";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { ThemeConfig } from "@/lib/theme-manager";
 
-export function AppProviders({ children }: { children: React.ReactNode }) {
+export function AppProviders({
+  children,
+  initialThemeConfig,
+}: {
+  children: React.ReactNode;
+  initialThemeConfig: ThemeConfig;
+}) {
   return (
     <SessionProvider>
-      <CartProvider>{children}</CartProvider>
+      <ThemeProvider initialConfig={initialThemeConfig}>
+        <CartProvider>{children}</CartProvider>
+      </ThemeProvider>
     </SessionProvider>
   );
 }

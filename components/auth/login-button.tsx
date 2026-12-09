@@ -17,7 +17,12 @@ export function LoginButton({ callbackUrl = "/menu" }: LoginButtonProps) {
       className="button-primary w-full sm:w-auto"
       onClick={async () => {
         setIsPending(true);
-        await signIn("google", { callbackUrl });
+        const targetCallbackUrl = callbackUrl.startsWith("http")
+          ? callbackUrl
+          : `${window.location.origin}${callbackUrl.startsWith("/") ? callbackUrl : `/${callbackUrl}`}`;
+
+        await signIn("google", { callbackUrl: targetCallbackUrl, redirect: false });
+        window.location.assign(targetCallbackUrl);
       }}
       disabled={isPending}
     >

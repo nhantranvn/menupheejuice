@@ -48,7 +48,7 @@ export function ManualMenuItemForm({ categories }: Props) {
           <label htmlFor="categoryId" className="text-sm font-medium text-stone-700">
             Chọn danh mục có sẵn
           </label>
-          <select id="categoryId" name="categoryId" className="input-field mt-2 bg-white">
+          <select id="categoryId" name="categoryId" className="input-field mt-2">
             <option value="">-- Chọn danh mục --</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
@@ -122,7 +122,7 @@ export function ManualMenuItemForm({ categories }: Props) {
         <p className="text-sm text-stone-500">Sau khi thêm xong, bạn có thể kéo xuống danh sách bên dưới để cập nhật ảnh thật cho món.</p>
       </div>
 
-      {message ? <p className="mt-4 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">{message}</p> : null}
+      {message ? <p className="surface-stat-box mt-4 rounded-2xl px-4 py-3 text-sm font-medium">{message}</p> : null}
     </form>
   );
 }

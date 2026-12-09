@@ -15,14 +15,12 @@ export function MenuItemAvailabilityToggle({ menuItemId, menuItemName, isAvailab
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <button
         type="button"
         disabled={isPending}
-        className={`inline-flex h-12 w-full items-center justify-center rounded-full px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
-          isAvailable
-            ? "border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
-            : "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+        className={`inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-full px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm ${
+          isAvailable ? "theme-btn-amber" : "theme-btn-emerald"
         }`}
         onClick={() => {
           setMessage(null);
@@ -36,11 +34,11 @@ export function MenuItemAvailabilityToggle({ menuItemId, menuItemName, isAvailab
           });
         }}
       >
-        {isAvailable ? <BadgeX className="mr-2 h-4 w-4" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-        {isPending ? "Đang cập nhật..." : isAvailable ? "Đánh dấu hết hàng" : "Mở bán lại"}
+        {isAvailable ? <BadgeX className="mr-1.5 h-3.5 w-3.5 shrink-0" /> : <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 shrink-0" />}
+        {isPending ? "Đang lưu..." : isAvailable ? "Báo hết hàng" : "Mở bán lại"}
       </button>
 
-      {message ? <p className="rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">{message}</p> : null}
+      {message ? <p className="surface-sub-box rounded-xl px-3 py-2 text-xs">{message}</p> : null}
     </div>
   );
 }

@@ -357,7 +357,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
           void syncPushToken(false);
         }
       } catch (error) {
-        console.error("Failed to initialize Firebase push messaging", error);
+        console.warn("Notice: Firebase push messaging not initialized on this client", error);
 
         if (isMounted) {
           setPushState("error");
@@ -558,7 +558,7 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
 
       return true;
     } catch (error) {
-      console.error("Failed to register FCM push token", error);
+      console.warn("Notice: FCM push token registration issue", error);
       setPushState("error");
       setPushError("Không đăng ký được push notification.");
       return false;
@@ -621,16 +621,16 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
     <section className="surface p-5 sm:p-6">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div className="max-w-3xl">
-          <p className="text-sm uppercase tracking-[0.2em] text-orange-600">Thông báo đơn mới</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-orange-600 font-bold">Thông báo đơn mới</p>
           <h2 className="mt-2 text-2xl font-bold">Theo dõi đơn hàng theo thời gian gần thực</h2>
-          <p className="mt-2 text-sm leading-6 text-stone-500">
+          <p className="mt-2 text-sm leading-6 opacity-80">
             Trang này vừa polling đơn mới, vừa có thể đăng ký Firebase Cloud Messaging để gửi push nền cho thiết bị admin. Khi push hoạt động, thông báo sẽ đến nhanh hơn và không phụ thuộc việc tab đang mở.
           </p>
         </div>
 
-        <div className="rounded-2xl bg-stone-50 px-5 py-4 text-sm text-stone-600">
-          <p className="text-sm text-stone-500">Đơn mới chờ xử lý</p>
-          <p className="mt-1 text-2xl font-bold text-orange-600">{newOrderCount}</p>
+        <div className="surface-stat-box rounded-2xl px-5 py-3 text-sm">
+          <p className="text-xs opacity-75 font-medium uppercase tracking-wider">Đơn mới chờ xử lý</p>
+          <p className="mt-0.5 text-2xl font-black text-orange-500">{newOrderCount}</p>
         </div>
       </div>
 
@@ -690,33 +690,33 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
         </button>
       </div>
 
-      <div className="mt-4 rounded-3xl border border-stone-200 bg-white px-5 py-4 text-sm text-stone-600">
+      <div className="surface-stat-box mt-4 rounded-3xl px-5 py-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">
-          {pushState === "enabled" ? <BellRing className="h-4 w-4 text-emerald-600" /> : <Bell className="h-4 w-4 text-stone-400" />}
-          <span>{pushStatusText}</span>
+          {pushState === "enabled" ? <BellRing className="h-4 w-4 text-emerald-500" /> : <Bell className="h-4 w-4 text-amber-500" />}
+          <span className="font-semibold">{pushStatusText}</span>
         </div>
-        {pushError ? <p className="mt-2 text-rose-600">{pushError}</p> : null}
+        {pushError ? <p className="mt-2 text-rose-500">{pushError}</p> : null}
       </div>
 
       {announcement ? (
-        <div className="mt-4 rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
+        <div className="surface-stat-box mt-4 rounded-3xl border-emerald-500/40 px-5 py-4 text-sm text-emerald-400 font-medium">
           {announcement}
         </div>
       ) : null}
 
       {printMessage ? (
-        <div className="mt-4 rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+        <div className="surface-stat-box mt-4 rounded-3xl border-amber-500/40 px-5 py-4 text-sm text-amber-400 font-medium">
           {printMessage}
         </div>
       ) : null}
 
-      <p className="mt-4 text-sm text-stone-500">
+      <p className="mt-4 text-xs opacity-70">
         Push FCM sẽ cần thêm bộ khóa Firebase trong env. Tự động in sẽ mở hộp thoại in của trình duyệt cho mỗi đơn mới, phù hợp khi máy admin đang mở sẵn trang quản lý đơn.
       </p>
 
       {latestOrder ? (
-        <div className="mt-4 rounded-3xl bg-stone-50 px-5 py-4 text-sm text-stone-600">
-          <span className="font-semibold text-stone-900">Đơn gần nhất:</span> #{latestOrder.orderCode} - {latestOrder.customerName} - {formatCurrency(latestOrder.totalAmount)} - {formatDateTime(latestOrder.createdAt)}
+        <div className="surface-stat-box mt-4 rounded-3xl px-5 py-4 text-sm">
+          <span className="font-bold text-amber-500">Đơn gần nhất:</span> #{latestOrder.orderCode} - {latestOrder.customerName} - <span className="font-black text-amber-500">{formatCurrency(latestOrder.totalAmount)}</span> - {formatDateTime(latestOrder.createdAt)}
         </div>
       ) : null}
     </section>

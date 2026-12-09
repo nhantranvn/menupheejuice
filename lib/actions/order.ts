@@ -8,7 +8,10 @@ import { createOrderSchema } from "@/lib/validations/order";
 type CreateOrderInput = {
   customerName: string;
   phoneNumber: string;
-  deliveryAddress: string;
+  deliveryMethod?: "STORE_BOOK_SHIPPER" | "CUSTOMER_PICKUP" | "CUSTOMER_BOOK_APP";
+  pickupTime?: string;
+  driverAppInfo?: string;
+  deliveryAddress?: string;
   note?: string;
   items: Array<{
     menuItemId: string;
@@ -35,7 +38,19 @@ export async function createOrderAction(input: CreateOrderInput) {
 
   const customerName = parsed.data.customerName.trim();
   const phoneNumber = parsed.data.phoneNumber.trim();
-  const deliveryAddress = parsed.data.deliveryAddress.trim();
+  const deliveryMethod = parsed.data.deliveryMethod;
+  const pickupTime = parsed.data.pickupTime?.trim() || null;
+  const driverAppInfo = parsed.data.driverAppInfo?.trim() || null;
+  
+  let deliveryAddress = (parsed.data.deliveryAddress || "").trim();
+  if (deliveryMethod === "CUSTOMER_PICKUP") {
+    deliveryAddress = `Nhận tại quán: 36 ngõ 120 Trần Cung${pickupTime ? ` (${pickupTime})` : ""}`;
+  } else if (deliveryMethod === "CUSTOMER_BOOK_APP") {
+    deliveryAddress = `Khách tự đặt app xe (Grab/Be/Xanh) đến lấy${driverAppInfo ? ` [Thông tin xe: ${driverAppInfo}]` : ""}`;
+  } else if (!deliveryAddress) {
+    deliveryAddress = "Chưa cập nhật";
+  }
+
   const note = parsed.data.note?.trim() || null;
 
   const uniqueVariantIds = Array.from(new Set(parsed.data.items.map((item) => item.variantId)));
@@ -137,6 +152,8 @@ export async function createOrderAction(input: CreateOrderInput) {
       userId: orderUserId,
       customerName,
       phoneNumber,
+      deliveryMethod,
+      pickupTime,
       deliveryAddress,
       note,
       totalAmount,

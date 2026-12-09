@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { MAX_ORDER_ITEM_QUANTITY } from "@/lib/validations/order";
 import type { CartItem } from "@/types/cart";
 
 type CartContextValue = {
@@ -54,14 +55,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       addItem: (item) =>
         setItems((current) => {
           const existing = current.find((entry) => entry.cartItemId === item.cartItemId);
-          const addedQuantity = Math.max(item.quantity ?? 1, 1);
+          const addedQuantity = Math.min(Math.max(item.quantity ?? 1, 1), MAX_ORDER_ITEM_QUANTITY);
 
           if (existing) {
             return current.map((entry) =>
               entry.cartItemId === item.cartItemId
                 ? {
                     ...entry,
-                    quantity: entry.quantity + addedQuantity,
+                    quantity: Math.min(entry.quantity + addedQuantity, MAX_ORDER_ITEM_QUANTITY),
                     note: item.note,
                   }
                 : entry,
@@ -81,7 +82,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               return [];
             }
 
-            return [{ ...item, quantity }];
+            return [{ ...item, quantity: Math.min(quantity, MAX_ORDER_ITEM_QUANTITY) }];
           }),
         ),
       updateItemNote: (cartItemId, note) =>

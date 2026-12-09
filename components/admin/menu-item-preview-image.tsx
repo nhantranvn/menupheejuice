@@ -3,30 +3,42 @@
 import { useMemo, useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { resolveMenuItemImageUrl } from "@/lib/menu-item-images";
+import { cn } from "@/lib/utils";
 
 type Props = {
   imageUrl: string | null;
   name: string;
+  className?: string;
 };
 
-export function MenuItemPreviewImage({ imageUrl, name }: Props) {
+export function MenuItemPreviewImage({ imageUrl, name, className }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
   const resolvedImageUrl = useMemo(() => resolveMenuItemImageUrl(imageUrl), [imageUrl]);
 
   if (!resolvedImageUrl || imageFailed) {
     return (
-      <div className="flex aspect-square w-full items-center justify-center rounded-3xl bg-stone-100 p-4 text-center text-stone-500">
+      <div
+        className={cn(
+          "flex aspect-square w-full items-center justify-center rounded-2xl bg-stone-100 p-2 text-center text-stone-500",
+          className,
+        )}
+      >
         <div>
-          <ImagePlus className="mx-auto h-8 w-8" />
-          <p className="mt-2 text-sm font-medium">Chưa có ảnh hiển thị</p>
+          <ImagePlus className="mx-auto h-6 w-6 opacity-70" />
+          <p className="mt-1 text-[10px] font-medium leading-tight opacity-75">Chưa có ảnh</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="aspect-square w-full overflow-hidden rounded-3xl bg-stone-100">
-      <img src={resolvedImageUrl} alt={name} className="h-full w-full object-cover object-center" onError={() => setImageFailed(true)} />
+    <div className={cn("aspect-square w-full overflow-hidden rounded-2xl bg-stone-100", className)}>
+      <img
+        src={resolvedImageUrl}
+        alt={name}
+        className="h-full w-full object-cover object-center"
+        onError={() => setImageFailed(true)}
+      />
     </div>
   );
 }

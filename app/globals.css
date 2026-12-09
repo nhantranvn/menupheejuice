@@ -12,6 +12,28 @@
   --border: rgba(120, 113, 108, 0.18);
 }
 
+/* Theme Giáng Sinh */
+html[data-theme="christmas"] {
+  --background: #06140e;
+  --foreground: #f1f5f9;
+  --card: #0f2b1d;
+  --muted: #94a3b8;
+  --accent: #dc2626;
+  --accent-foreground: #ffffff;
+  --border: rgba(245, 158, 11, 0.22);
+}
+
+/* Theme Tết Nguyên Đán */
+html[data-theme="tet"] {
+  --background: #140205;
+  --foreground: #fffbf0;
+  --card: #26050b;
+  --muted: #d1b89d;
+  --accent: #c41e3a;
+  --accent-foreground: #ffffff;
+  --border: rgba(251, 191, 36, 0.3);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -23,7 +45,18 @@ html {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html[data-theme="christmas"] body {
+  background: radial-gradient(circle at 50% 0%, #123323 0%, #06140e 100%);
+  color: #f1f5f9;
+}
+
+html[data-theme="tet"] body {
+  background: radial-gradient(circle at 50% 0%, #2b040a 0%, #140205 100%);
+  color: #fffbf0;
 }
 
 code,
@@ -53,12 +86,34 @@ img {
   background: rgba(234, 88, 12, 0.16);
 }
 
+html[data-theme="christmas"] ::selection {
+  background: rgba(220, 38, 38, 0.3);
+}
+
+html[data-theme="tet"] ::selection {
+  background: rgba(251, 191, 36, 0.3);
+}
+
 @layer base {
   h1,
   h2,
   h3,
   h4 {
     @apply tracking-tight text-stone-950;
+  }
+
+  html[data-theme="christmas"] h1,
+  html[data-theme="christmas"] h2,
+  html[data-theme="christmas"] h3,
+  html[data-theme="christmas"] h4 {
+    color: #ffffff;
+  }
+
+  html[data-theme="tet"] h1,
+  html[data-theme="tet"] h2,
+  html[data-theme="tet"] h3,
+  html[data-theme="tet"] h4 {
+    color: #ffffff;
   }
 }
 
@@ -67,15 +122,388 @@ img {
     @apply rounded-3xl border border-stone-200/70 bg-white/90 shadow-[0_12px_40px_-22px_rgba(28,25,23,0.35)] backdrop-blur;
   }
 
+  html[data-theme="christmas"] .surface {
+    background-color: rgba(15, 43, 29, 0.92);
+    border-color: rgba(245, 158, 11, 0.28);
+    box-shadow: 0 14px 45px -15px rgba(0, 0, 0, 0.7);
+    color: #f1f5f9;
+  }
+
+  html[data-theme="tet"] .surface {
+    background-color: rgba(38, 5, 11, 0.94);
+    border-color: rgba(251, 191, 36, 0.32);
+    box-shadow: 0 14px 45px -15px rgba(0, 0, 0, 0.8);
+    color: #fffbf0;
+  }
+
   .button-primary {
     @apply inline-flex items-center justify-center rounded-full bg-orange-600 px-5 py-3 font-semibold text-orange-50 transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  html[data-theme="christmas"] .button-primary {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+    color: #ffffff;
+  }
+
+  html[data-theme="tet"] .button-primary {
+    background: linear-gradient(135deg, #c41e3a 0%, #e11d48 100%);
+    border: 1px solid rgba(251, 191, 36, 0.6);
+    box-shadow: 0 4px 16px rgba(196, 30, 58, 0.45);
+    color: #ffffff;
   }
 
   .button-secondary {
     @apply inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-5 py-3 font-semibold text-stone-700 transition hover:border-stone-400 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  html[data-theme="christmas"] .button-secondary {
+    background-color: rgba(18, 51, 35, 0.85);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #f1f5f9;
+  }
+
+  html[data-theme="tet"] .button-secondary {
+    background-color: rgba(45, 8, 14, 0.85);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: #fffbf0;
+  }
+
   .input-field {
     @apply w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-stone-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100;
   }
+
+  html[data-theme="christmas"] .input-field {
+    background-color: rgba(10, 28, 19, 0.9);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #ffffff;
+  }
+
+  html[data-theme="tet"] .input-field {
+    background-color: rgba(28, 4, 8, 0.9);
+    border-color: rgba(251, 191, 36, 0.35);
+    color: #ffffff;
+  }
+
+  /* Khối thẻ con bên trong surface (stat card, item row, notification box, ...) */
+  .surface-stat-box {
+    background-color: #ffffff;
+    border: 1px solid #e7e5e4;
+    color: #1c1917;
+    transition: all 0.2s ease;
+  }
+
+  html[data-theme="tet"] .surface-stat-box {
+    background-color: rgba(42, 6, 12, 0.92) !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+    color: #fffbf0 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  html[data-theme="christmas"] .surface-stat-box {
+    background-color: rgba(12, 38, 25, 0.92) !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  /* Khối phụ cấp 3 nằm bên trong thẻ con (khối chỉnh giá, ô thông tin phụ) */
+  .surface-sub-box {
+    background-color: #f5f5f4;
+    border: 1px solid #e7e5e4;
+    color: #1c1917;
+  }
+
+  html[data-theme="tet"] .surface-sub-box {
+    background-color: rgba(24, 3, 7, 0.85) !important;
+    border-color: rgba(251, 191, 36, 0.22) !important;
+    color: #fffbf0 !important;
+  }
+
+  html[data-theme="christmas"] .surface-sub-box {
+    background-color: rgba(8, 26, 17, 0.85) !important;
+    border-color: rgba(245, 158, 11, 0.22) !important;
+    color: #f1f5f9 !important;
+  }
+
+  /* Hộp chứa mã QR thanh toán: luôn giữ nền trắng để camera dễ quét */
+  .theme-qr-box {
+    background-color: #ffffff !important;
+    color: #1c1917 !important;
+    border: 1px solid #e7e5e4 !important;
+  }
+
+  /* Các hộp thông báo trạng thái đa theme */
+  .theme-banner-success {
+    @apply border border-emerald-200 bg-emerald-50 text-emerald-900;
+  }
+  html[data-theme="tet"] .theme-banner-success {
+    background-color: rgba(6, 78, 59, 0.35) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    color: #a7f3d0 !important;
+  }
+  html[data-theme="christmas"] .theme-banner-success {
+    background-color: rgba(6, 78, 59, 0.4) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    color: #a7f3d0 !important;
+  }
+
+  .theme-banner-violet {
+    @apply border border-violet-200 bg-violet-50 text-violet-900;
+  }
+  html[data-theme="tet"] .theme-banner-violet {
+    background-color: rgba(76, 29, 149, 0.35) !important;
+    border-color: rgba(167, 139, 250, 0.45) !important;
+    color: #ddd6fe !important;
+  }
+  html[data-theme="christmas"] .theme-banner-violet {
+    background-color: rgba(76, 29, 149, 0.35) !important;
+    border-color: rgba(167, 139, 250, 0.45) !important;
+    color: #ddd6fe !important;
+  }
+
+  .theme-banner-info {
+    @apply border border-blue-200 bg-blue-50 text-blue-900;
+  }
+  html[data-theme="tet"] .theme-banner-info {
+    background-color: rgba(30, 58, 138, 0.35) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    color: #bfdbfe !important;
+  }
+  html[data-theme="christmas"] .theme-banner-info {
+    background-color: rgba(30, 58, 138, 0.35) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    color: #bfdbfe !important;
+  }
+
+  .theme-banner-warning {
+    @apply border border-orange-200 bg-orange-50 text-orange-900;
+  }
+  html[data-theme="tet"] .theme-banner-warning {
+    background-color: rgba(120, 53, 15, 0.38) !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+    color: #fde68a !important;
+  }
+  html[data-theme="christmas"] .theme-banner-warning {
+    background-color: rgba(120, 53, 15, 0.38) !important;
+    border-color: rgba(245, 158, 11, 0.45) !important;
+    color: #fde68a !important;
+  }
+
+  /* Các nút hành động mềm đa theme trong Admin */
+  .theme-btn-amber {
+    @apply border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100;
+  }
+  html[data-theme="tet"] .theme-btn-amber,
+  html[data-theme="christmas"] .theme-btn-amber {
+    background-color: rgba(146, 64, 14, 0.32) !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+    color: #fcd34d !important;
+  }
+  html[data-theme="tet"] .theme-btn-amber:hover,
+  html[data-theme="christmas"] .theme-btn-amber:hover {
+    background-color: rgba(180, 83, 9, 0.45) !important;
+  }
+
+  .theme-btn-emerald {
+    @apply border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100;
+  }
+  html[data-theme="tet"] .theme-btn-emerald,
+  html[data-theme="christmas"] .theme-btn-emerald {
+    background-color: rgba(6, 78, 59, 0.38) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    color: #6ee7b7 !important;
+  }
+  html[data-theme="tet"] .theme-btn-emerald:hover,
+  html[data-theme="christmas"] .theme-btn-emerald:hover {
+    background-color: rgba(6, 95, 70, 0.52) !important;
+  }
+
+  .theme-btn-danger {
+    @apply border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+  }
+  html[data-theme="tet"] .theme-btn-danger,
+  html[data-theme="christmas"] .theme-btn-danger {
+    background-color: rgba(153, 27, 27, 0.32) !important;
+    border-color: rgba(248, 113, 113, 0.42) !important;
+    color: #fca5a5 !important;
+  }
+  html[data-theme="tet"] .theme-btn-danger:hover,
+  html[data-theme="christmas"] .theme-btn-danger:hover {
+    background-color: rgba(185, 28, 28, 0.45) !important;
+  }
+
+  /* Style select và option để hiển thị chữ rõ nét trên nền tối */
+  html[data-theme="tet"] select option,
+  html[data-theme="tet"] select {
+    background-color: #240409 !important;
+    color: #ffffff !important;
+  }
+
+  html[data-theme="christmas"] select option,
+  html[data-theme="christmas"] select {
+    background-color: #0c2619 !important;
+    color: #ffffff !important;
+  }
+}
+
+/* QUY TẮC ĐỒNG BỘ TOÀN DIỆN CHO ADMIN VÀ CÁC THÀNH PHẦN KHÁC */
+
+/* 1. Theme Tết: Chuyển toàn bộ các khối trắng/xám phau sang nền sẫm sang trọng */
+html[data-theme="tet"] .bg-white {
+  background-color: rgba(38, 5, 11, 0.92) !important;
+  color: #fffbf0 !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+html[data-theme="tet"] .bg-stone-50,
+html[data-theme="tet"] .bg-stone-100 {
+  background-color: rgba(26, 3, 7, 0.9) !important;
+  color: #fffbf0 !important;
+  border-color: rgba(251, 191, 36, 0.25) !important;
+}
+
+html[data-theme="tet"] .text-stone-950,
+html[data-theme="tet"] .text-stone-900 {
+  color: #ffffff !important;
+}
+
+html[data-theme="tet"] .text-stone-800,
+html[data-theme="tet"] .text-stone-700,
+html[data-theme="tet"] .text-stone-600 {
+  color: #fffbf0 !important;
+}
+
+html[data-theme="tet"] .text-stone-500,
+html[data-theme="tet"] .text-stone-400 {
+  color: #d1b89d !important;
+}
+
+html[data-theme="tet"] .border-stone-200,
+html[data-theme="tet"] .border-stone-300 {
+  border-color: rgba(251, 191, 36, 0.25) !important;
+}
+
+/* Các section trạng thái đơn hàng trong admin khi ở Theme Tết */
+.admin-section-new {
+  @apply border-blue-200 bg-blue-50/50;
+}
+html[data-theme="tet"] .admin-section-new {
+  background-color: rgba(30, 8, 20, 0.9) !important;
+  border-color: rgba(96, 165, 250, 0.45) !important;
+  color: #fffbf0 !important;
+}
+
+.admin-section-prep {
+  @apply border-amber-200 bg-amber-50/50;
+}
+html[data-theme="tet"] .admin-section-prep {
+  background-color: rgba(45, 12, 8, 0.9) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fffbf0 !important;
+}
+
+.admin-section-done {
+  @apply border-emerald-200 bg-emerald-50/50;
+}
+html[data-theme="tet"] .admin-section-done {
+  background-color: rgba(8, 35, 18, 0.9) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  color: #fffbf0 !important;
+}
+
+.admin-section-cancel {
+  @apply border-rose-200 bg-rose-50/50;
+}
+html[data-theme="tet"] .admin-section-cancel {
+  background-color: rgba(45, 6, 12, 0.9) !important;
+  border-color: rgba(244, 63, 94, 0.45) !important;
+  color: #fffbf0 !important;
+}
+
+/* 2. Theme Giáng Sinh: Tương tự cho sắc xanh thông */
+html[data-theme="christmas"] .bg-white {
+  background-color: rgba(15, 43, 29, 0.92) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+html[data-theme="christmas"] .bg-stone-50,
+html[data-theme="christmas"] .bg-stone-100 {
+  background-color: rgba(10, 30, 20, 0.9) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(245, 158, 11, 0.2) !important;
+}
+
+html[data-theme="christmas"] .text-stone-950,
+html[data-theme="christmas"] .text-stone-900 {
+  color: #ffffff !important;
+}
+
+html[data-theme="christmas"] .text-stone-800,
+html[data-theme="christmas"] .text-stone-700,
+html[data-theme="christmas"] .text-stone-600 {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="christmas"] .text-stone-500,
+html[data-theme="christmas"] .text-stone-400 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="christmas"] .border-stone-200,
+html[data-theme="christmas"] .border-stone-300 {
+  border-color: rgba(245, 158, 11, 0.2) !important;
+}
+
+html[data-theme="christmas"] .admin-section-new {
+  background-color: rgba(12, 34, 45, 0.9) !important;
+  border-color: rgba(96, 165, 250, 0.4) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="christmas"] .admin-section-prep {
+  background-color: rgba(36, 32, 10, 0.9) !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="christmas"] .admin-section-done {
+  background-color: rgba(8, 38, 22, 0.9) !important;
+  border-color: rgba(52, 211, 153, 0.4) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="christmas"] .admin-section-cancel {
+  background-color: rgba(42, 10, 16, 0.9) !important;
+  border-color: rgba(244, 63, 94, 0.4) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Lồng đèn đung đưa */
+@keyframes swing {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes swing-slow {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.animate-swing {
+  animation: swing 3s ease-in-out infinite;
+}
+
+.animate-swing-slow {
+  animation: swing-slow 4.2s ease-in-out infinite;
 }

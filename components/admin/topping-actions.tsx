@@ -22,7 +22,7 @@ export function ToppingActions({ topping }: Props) {
   if (isEditing) {
     return (
       <form
-        className="space-y-3 rounded-3xl border border-stone-200 bg-stone-50 p-4"
+        className="surface-sub-box space-y-3 rounded-2xl p-3.5"
         onSubmit={(event) => {
           event.preventDefault();
           setMessage(null);
@@ -38,66 +38,68 @@ export function ToppingActions({ topping }: Props) {
       >
         <input type="hidden" name="id" value={topping.id} />
         <div>
-          <label className="text-xs font-medium text-stone-500">Tên topping</label>
-          <input name="name" defaultValue={topping.name} className="input-field mt-1 h-9 text-sm" required />
+          <label className="text-xs font-medium opacity-75">Tên topping</label>
+          <input name="name" defaultValue={topping.name} className="input-field mt-1 h-9 rounded-xl text-sm" required />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-xs font-medium text-stone-500">Giá</label>
-            <input name="price" type="number" defaultValue={topping.price} className="input-field mt-1 h-9 text-sm" required />
+            <label className="text-xs font-medium opacity-75">Giá</label>
+            <input name="price" type="number" defaultValue={topping.price} className="input-field mt-1 h-9 rounded-xl text-sm" required />
           </div>
           <div>
-            <label className="text-xs font-medium text-stone-500">Thứ tự</label>
-            <input name="sortOrder" type="number" defaultValue={topping.sortOrder} className="input-field mt-1 h-9 text-sm" />
+            <label className="text-xs font-medium opacity-75">Thứ tự</label>
+            <input name="sortOrder" type="number" defaultValue={topping.sortOrder} className="input-field mt-1 h-9 rounded-xl text-sm" />
           </div>
         </div>
-        <label className="flex items-center gap-2 text-xs font-medium text-stone-600">
-          <input name="isActive" type="checkbox" defaultChecked={topping.isActive} className="h-3 w-3" />
+        <label className="flex items-center gap-2 text-xs font-medium opacity-85">
+          <input name="isActive" type="checkbox" defaultChecked={topping.isActive} className="h-3.5 w-3.5" />
           Đang phục vụ
         </label>
         <div className="flex gap-2">
-          <button type="submit" disabled={isPending} className="button-primary h-9 flex-1 text-xs">
+          <button type="submit" disabled={isPending} className="button-primary h-9 flex-1 py-1 text-xs">
             Lưu
           </button>
-          <button type="button" onClick={() => setIsEditing(false)} className="button-secondary h-9 flex-1 text-xs">
+          <button type="button" onClick={() => setIsEditing(false)} className="button-secondary h-9 flex-1 py-1 text-xs">
             Hủy
           </button>
         </div>
-        {message ? <p className="text-xs text-stone-600">{message}</p> : null}
+        {message ? <p className="text-xs opacity-80">{message}</p> : null}
       </form>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <button
-        type="button"
-        className="inline-flex h-12 w-full items-center justify-center rounded-full border border-stone-200 bg-white px-4 text-sm font-semibold text-stone-700 transition hover:bg-stone-50"
-        onClick={() => setIsEditing(true)}
-      >
-        <Edit2 className="mr-2 h-4 w-4" />
-        Sửa thông tin
-      </button>
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          className="button-secondary inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold sm:text-sm"
+          onClick={() => setIsEditing(true)}
+        >
+          <Edit2 className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+          Sửa
+        </button>
 
-      <button
-        type="button"
-        disabled={isPending}
-        className="inline-flex h-12 w-full items-center justify-center rounded-full border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
-        onClick={() => {
-          const accepted = window.confirm(`Bạn có chắc muốn xóa topping ${topping.name}?`);
-          if (!accepted) return;
-          setMessage(null);
-          startTransition(async () => {
-            const result = await deleteToppingAction({ toppingId: topping.id });
-            setMessage(result.ok ? result.message ?? "Đã xóa." : result.error ?? "Lỗi.");
-          });
-        }}
-      >
-        <Trash2 className="mr-2 h-4 w-4" />
-        {isPending ? "Đang xóa..." : "Xóa topping"}
-      </button>
+        <button
+          type="button"
+          disabled={isPending}
+          className="theme-btn-danger inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-full px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+          onClick={() => {
+            const accepted = window.confirm(`Bạn có chắc muốn xóa topping ${topping.name}?`);
+            if (!accepted) return;
+            setMessage(null);
+            startTransition(async () => {
+              const result = await deleteToppingAction({ toppingId: topping.id });
+              setMessage(result.ok ? result.message ?? "Đã xóa." : result.error ?? "Lỗi.");
+            });
+          }}
+        >
+          <Trash2 className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+          {isPending ? "Đang xóa..." : "Xóa"}
+        </button>
+      </div>
 
-      {message ? <p className="rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">{message}</p> : null}
+      {message ? <p className="surface-sub-box rounded-xl px-3 py-2 text-xs">{message}</p> : null}
     </div>
   );
 }

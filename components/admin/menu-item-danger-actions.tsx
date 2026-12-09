@@ -14,11 +14,11 @@ export function MenuItemDangerActions({ menuItemId, menuItemName }: Props) {
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <button
         type="button"
         disabled={isPending}
-        className="inline-flex h-12 w-full items-center justify-center rounded-full border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+        className="theme-btn-danger inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-full px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
         onClick={() => {
           const accepted = window.confirm(`Bạn có chắc muốn xóa món ${menuItemName}? Hành động này không thể hoàn tác.`);
 
@@ -33,11 +33,11 @@ export function MenuItemDangerActions({ menuItemId, menuItemName }: Props) {
           });
         }}
       >
-        <Trash2 className="mr-2 h-4 w-4" />
+        <Trash2 className="mr-1.5 h-3.5 w-3.5 shrink-0" />
         {isPending ? "Đang xóa..." : "Xóa món"}
       </button>
 
-      {message ? <p className="rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">{message}</p> : null}
+      {message ? <p className="surface-sub-box rounded-xl px-3 py-2 text-xs">{message}</p> : null}
     </div>
   );
 }

@@ -100,6 +100,13 @@ Cần điền các biến:
 - `GOOGLE_CLIENT_SECRET`
 - `ADMIN_EMAIL`
 
+Google OAuth phải whitelist đúng redirect URI mà app dùng.
+Local dev mặc định:
+
+- `http://127.0.0.1:3000/api/auth/callback/google`
+
+Nếu bạn đổi host khi chạy local, giữ `AUTH_URL` và Google Cloud Console khớp đúng host đó.
+
 Nếu dùng PostgreSQL từ Docker Compose thì giữ nguyên `DATABASE_URL` mặc định là đủ:
 
 ```env

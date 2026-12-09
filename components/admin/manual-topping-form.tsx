@@ -102,7 +102,7 @@ export function ManualToppingForm() {
       </div>
 
       {message ? (
-        <p className={`mt-4 rounded-2xl px-4 py-3 text-sm ${message.includes("lỗi") || message.includes("Không") ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-600"}`}>
+        <p className={`surface-stat-box mt-4 rounded-2xl px-4 py-3 text-sm font-semibold ${message.includes("lỗi") || message.includes("Không") ? "border-rose-500/40 text-rose-500" : "border-emerald-500/40 text-emerald-500"}`}>
           {message}
         </p>
       ) : null}

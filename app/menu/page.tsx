@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { CategorySection } from "@/components/menu/category-section";
 import { MenuCartBar } from "@/components/menu/menu-cart-bar";
+import { MenuHeroBanner } from "@/components/menu/menu-hero-banner";
 import { MobileCategorySwitch } from "@/components/menu/mobile-category-switch";
 import { prisma } from "@/lib/prisma";
 
@@ -138,29 +139,7 @@ export default async function MenuPage() {
     return (
       <>
         <div className="space-y-8 py-4 pb-28">
-          <section className="rounded-[2rem] border border-stone-200 bg-white px-4 py-5 shadow-[0_16px_40px_-28px_rgba(28,25,23,0.35)] sm:px-6 sm:py-6">
-            <p className="text-sm uppercase tracking-[0.2em] text-orange-600">PHEE JUICE MENU</p>
-            <div className="mt-3 flex flex-col gap-4">
-              <div>
-                <h1 className="text-3xl font-bold text-stone-950 sm:text-4xl">Chạm vào món để chọn topping và size cốc</h1>
-                <p className="mt-3 max-w-3xl text-stone-600">
-                  Khách có thể xem menu và đặt trực tiếp không cần đăng nhập. Món nào hết hàng vẫn sẽ hiện trong menu để dễ theo dõi,
-                  nhưng sẽ không thể thêm vào giỏ cho đến khi quán mở bán lại.
-                </p>
-              </div>
-              <div className="hidden gap-3 overflow-x-auto pb-1 md:flex">
-                {categories.map((category) => (
-                  <a
-                    key={category.id}
-                    href={`#${category.id}`}
-                    className="shrink-0 rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-700 transition hover:border-orange-300 hover:text-orange-700"
-                  >
-                    {category.name}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
+          <MenuHeroBanner categories={categories.map((c) => ({ id: c.id, name: c.name }))} />
 
           <MobileCategorySwitch categories={categories.map((category) => ({ id: category.id, name: category.name }))} />
 

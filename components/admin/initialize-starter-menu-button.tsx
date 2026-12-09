@@ -53,7 +53,7 @@ export function InitializeStarterMenuButton({ currentCount, targetCount, current
         </button>
         <p className="text-sm text-stone-500">Phù hợp khi production còn thiếu món, thiếu ảnh thật hoặc vừa được đồng bộ từ dữ liệu cũ.</p>
       </div>
-      {message ? <p className="mt-4 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">{message}</p> : null}
+      {message ? <p className="surface-sub-box mt-4 rounded-2xl px-4 py-3 text-sm">{message}</p> : null}
     </section>
   );
 }

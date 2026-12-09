@@ -148,6 +148,8 @@ model Order {
   customerName    String      @default("Chua cap nhat")
   phoneNumber     String      @default("Chua cap nhat")
   deliveryAddress String      @default("Chua cap nhat")
+  deliveryMethod  String      @default("STORE_BOOK_SHIPPER")
+  pickupTime      String?
   note            String?
   items           OrderItem[]
   createdAt       DateTime    @default(now())
@@ -210,4 +212,13 @@ model AdminPushSubscription {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model SiteSettings {
+  id                  String   @id @default("default")
+  activeTheme         String   @default("default")
+  enableFallingEffect Boolean  @default(true)
+  enableDecorations   Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
