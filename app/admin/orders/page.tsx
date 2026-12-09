@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { AdminOrderNotifications } from "@/components/admin/admin-order-notifications";
 import { OrderCard } from "@/components/admin/order-card";
 import { prisma } from "@/lib/prisma";
+import { isZaloOrderNotificationConfigured } from "@/lib/zalo-notifications";
 
 function DatabaseUnavailableState() {
   return (
@@ -167,7 +168,11 @@ export default async function AdminOrdersPage() {
           </div>
         </section>
 
-        <AdminOrderNotifications initialLatestOrder={latestOrder} initialNewOrderCount={statusCounts.NEW} />
+        <AdminOrderNotifications
+          initialLatestOrder={latestOrder}
+          initialNewOrderCount={statusCounts.NEW}
+          isZaloConfigured={isZaloOrderNotificationConfigured()}
+        />
 
         {orders.length === 0 ? (
           <section className="surface p-8 text-center">

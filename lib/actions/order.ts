@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { sendNewOrderAdminPush } from "@/lib/push-notifications";
 import { prisma } from "@/lib/prisma";
 import { createOrderSchema } from "@/lib/validations/order";
+import { sendNewOrderZaloNotification } from "@/lib/zalo-notifications";
 
 type CreateOrderInput = {
   customerName: string;
@@ -67,8 +68,14 @@ export async function createOrderAction(input: CreateOrderInput) {
       select: {
         id: true,
         name: true,
+        sizeMl: true,
         price: true,
         menuItemId: true,
+        menuItem: {
+          select: {
+            name: true,
+          },
+        },
       },
     }),
     prisma.topping.findMany({
@@ -122,7 +129,9 @@ export async function createOrderAction(input: CreateOrderInput) {
 
     return {
       menuItemId: item.menuItemId,
+      menuItemName: variant.menuItem.name,
       menuItemVariantId: item.variantId,
+      sizeMl: variant.sizeMl,
       quantity: item.quantity,
       variantName: variant.name,
       unitPrice,
@@ -186,17 +195,44 @@ export async function createOrderAction(input: CreateOrderInput) {
     },
   });
 
-  try {
-    await sendNewOrderAdminPush({
+  await Promise.allSettled([
+    sendNewOrderAdminPush({
       orderId: order.id,
       orderCode: order.orderCode,
       customerName: order.customerName,
       totalAmount: order.totalAmount,
       createdAt: order.createdAt,
-    });
-  } catch (error) {
-    console.error("Failed to send admin push notification for new order", error);
-  }
+    }).catch((error) => {
+      console.error("Failed to send admin push notification for new order", error);
+    }),
+    sendNewOrderZaloNotification({
+      orderId: order.id,
+      orderCode: order.orderCode,
+      customerName,
+      phoneNumber,
+      deliveryMethod,
+      pickupTime,
+      deliveryAddress,
+      note,
+      totalAmount: order.totalAmount,
+      createdAt: order.createdAt,
+      items: orderItems.map((item) => ({
+        menuItemName: item.menuItemName,
+        variantName: item.variantName,
+        sizeMl: item.sizeMl,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        note: item.note,
+        toppings: item.toppings.map((topping) => ({
+          name: topping.name,
+          quantity: topping.quantity,
+          lineTotal: topping.lineTotal,
+        })),
+      })),
+    }).catch((error) => {
+      console.error("Failed to send Zalo group notification for new order", error);
+    }),
+  ]);
 
   return {
     ok: true,

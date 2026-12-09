@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BellRing, Printer, RefreshCw, Smartphone, Volume2, VolumeX } from "lucide-react";
+import { Bell, BellRing, Printer, RefreshCw, Send, Smartphone, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -19,6 +19,7 @@ type OrderSnapshot = {
 type Props = {
   initialLatestOrder: OrderSnapshot | null;
   initialNewOrderCount: number;
+  isZaloConfigured?: boolean;
 };
 
 type LatestOrderResponse = {
@@ -200,7 +201,11 @@ function parseOrderFromPushData(data: FcmOrderData | undefined): OrderSnapshot |
   };
 }
 
-export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCount }: Props) {
+export function AdminOrderNotifications({
+  initialLatestOrder,
+  initialNewOrderCount,
+  isZaloConfigured = false,
+}: Props) {
   const router = useRouter();
   const [latestOrder, setLatestOrder] = useState<OrderSnapshot | null>(initialLatestOrder);
   const [newOrderCount, setNewOrderCount] = useState(initialNewOrderCount);
@@ -211,6 +216,8 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [autoPrintEnabled, setAutoPrintEnabled] = useState(false);
   const [printMessage, setPrintMessage] = useState<string | null>(null);
+  const [isTestingZalo, setIsTestingZalo] = useState(false);
+  const [zaloFeedback, setZaloFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [isSoundSupported, setIsSoundSupported] = useState(false);
   const [isRefreshing, startTransition] = useTransition();
   const latestOrderIdRef = useRef<string | null>(initialLatestOrder?.id ?? null);
@@ -602,6 +609,38 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
     setPrintMessage(nextValue ? "Tự động in đã bật. Đơn mới sẽ mở hộp thoại in ngay khi nhận được." : "Tự động in đã tắt.");
   };
 
+  const sendZaloTestMessage = async () => {
+    setIsTestingZalo(true);
+    setZaloFeedback(null);
+
+    try {
+      const response = await fetch("/api/admin/zalo-test", {
+        method: "POST",
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+
+      if (!response.ok || !data?.ok) {
+        setZaloFeedback({
+          tone: "error",
+          text: data?.error || "Không thể gửi tin nhắn thử tới nhóm Zalo.",
+        });
+        return;
+      }
+
+      setZaloFeedback({
+        tone: "success",
+        text: "Đã gửi tin nhắn thử vào nhóm Zalo thành công. Hãy kiểm tra nhóm chat của quán.",
+      });
+    } catch {
+      setZaloFeedback({
+        tone: "error",
+        text: "Lỗi kết nối khi gửi tin nhắn thử tới nhóm Zalo.",
+      });
+    } finally {
+      setIsTestingZalo(false);
+    }
+  };
+
   const pushStatusText =
     pushState === "enabled"
       ? "Push điện thoại đã sẵn sàng"
@@ -688,15 +727,45 @@ export function AdminOrderNotifications({ initialLatestOrder, initialNewOrderCou
           <Printer className="h-4 w-4" />
           {autoPrintEnabled ? "Tự động in đã bật" : "Bật tự động in"}
         </button>
+
+        <button
+          type="button"
+          className="button-secondary gap-2"
+          onClick={() => {
+            void sendZaloTestMessage();
+          }}
+          disabled={isTestingZalo || !isZaloConfigured}
+        >
+          <Send className="h-4 w-4" />
+          {isTestingZalo ? "Đang gửi Zalo..." : "Gửi thử nhóm Zalo"}
+        </button>
       </div>
 
-      <div className="surface-stat-box mt-4 rounded-3xl px-5 py-4 text-sm">
+      <div className="surface-stat-box mt-4 rounded-3xl px-5 py-4 text-sm space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           {pushState === "enabled" ? <BellRing className="h-4 w-4 text-emerald-500" /> : <Bell className="h-4 w-4 text-amber-500" />}
           <span className="font-semibold">{pushStatusText}</span>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Send className={`h-4 w-4 ${isZaloConfigured ? "text-emerald-500" : "text-amber-500"}`} />
+          <span className="font-semibold">
+            {isZaloConfigured
+              ? "Thông báo nhóm Zalo đã sẵn sàng"
+              : "Thông báo nhóm Zalo chưa cấu hình (cần ZALO_BOT_TOKEN và ZALO_GROUP_CHAT_ID trong .env)"}
+          </span>
+        </div>
         {pushError ? <p className="mt-2 text-rose-500">{pushError}</p> : null}
       </div>
+
+      {zaloFeedback ? (
+        <div
+          className={`surface-stat-box mt-4 rounded-3xl px-5 py-4 text-sm font-medium ${
+            zaloFeedback.tone === "success" ? "border-emerald-500/40 text-emerald-400" : "border-rose-500/40 text-rose-400"
+          }`}
+        >
+          {zaloFeedback.text}
+        </div>
+      ) : null}
 
       {announcement ? (
         <div className="surface-stat-box mt-4 rounded-3xl border-emerald-500/40 px-5 py-4 text-sm text-emerald-400 font-medium">
