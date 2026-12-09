@@ -222,3 +222,12 @@ model SiteSettings {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 }
+
+model MenuItemImageAsset {
+  id        String   @id @default(cuid())
+  fileName  String   @unique
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

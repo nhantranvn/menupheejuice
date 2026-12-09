@@ -13,6 +13,7 @@ function revalidateMenuPaths() {
   revalidatePath("/");
   revalidatePath("/menu");
   revalidatePath("/admin/toppings");
+  revalidatePath("/admin/settings");
 }
 
 export async function upsertToppingAction(formData: FormData) {

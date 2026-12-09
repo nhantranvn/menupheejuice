@@ -12,8 +12,9 @@ type Props = {
 };
 
 export function MenuItemPreviewImage({ imageUrl, name, className }: Props) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const resolvedImageUrl = useMemo(() => resolveMenuItemImageUrl(imageUrl), [imageUrl]);
+  const imageFailed = Boolean(resolvedImageUrl && failedImageUrl === resolvedImageUrl);
 
   if (!resolvedImageUrl || imageFailed) {
     return (
@@ -37,7 +38,7 @@ export function MenuItemPreviewImage({ imageUrl, name, className }: Props) {
         src={resolvedImageUrl}
         alt={name}
         className="h-full w-full object-cover object-center"
-        onError={() => setImageFailed(true)}
+        onError={() => setFailedImageUrl(resolvedImageUrl)}
       />
     </div>
   );

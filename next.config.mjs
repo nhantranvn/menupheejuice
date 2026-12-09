@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -11,6 +16,10 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "img.vietqr.io",
+      },
+      {
+        protocol: "https",
+        hostname: "storage.googleapis.com",
       },
     ],
   },

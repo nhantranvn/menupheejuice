@@ -1,6 +1,9 @@
 ﻿import { readFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 const MIME_TYPES = new Map([
   [".jpg", "image/jpeg"],
@@ -30,6 +33,27 @@ export async function GET(_: Request, { params }: Props) {
       },
     });
   } catch {
+    try {
+      const asset = await prisma.menuItemImageAsset.findUnique({
+        where: { fileName },
+        select: {
+          mimeType: true,
+          data: true,
+        },
+      });
+
+      if (asset) {
+        return new NextResponse(Buffer.from(asset.data), {
+          headers: {
+            "Content-Type": asset.mimeType || "application/octet-stream",
+            "Cache-Control": "public, max-age=31536000, immutable",
+          },
+        });
+      }
+    } catch (dbError) {
+      console.error("Failed to read menu item image asset from PostgreSQL:", dbError);
+    }
+
     return NextResponse.json({ error: "Không tìm thấy ảnh món." }, { status: 404 });
   }
 }

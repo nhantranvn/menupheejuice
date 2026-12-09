@@ -1,7 +1,5 @@
 "use server";
 
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { STARTER_MENU, STARTER_TOPPINGS } from "@/lib/constants/starter-menu";
@@ -17,11 +15,40 @@ import {
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PLACEHOLDER_IMAGE_PREFIX = "https://placehold.co/";
+const UPLOAD_MENU_ITEM_PREFIX = "/uploads/menu-items/";
 
 function revalidateMenuPaths() {
   revalidatePath("/");
   revalidatePath("/menu");
   revalidatePath("/admin/menu-items");
+  revalidatePath("/admin/settings");
+}
+
+async function cleanupUnusedMenuItemImageAsset(imageUrl: string | null | undefined) {
+  if (!imageUrl || !imageUrl.startsWith(UPLOAD_MENU_ITEM_PREFIX)) {
+    return;
+  }
+
+  const fileName = imageUrl.slice(UPLOAD_MENU_ITEM_PREFIX.length);
+  if (!fileName || fileName.includes("/")) {
+    return;
+  }
+
+  try {
+    const remainingReferences = await prisma.menuItem.count({
+      where: { imageUrl },
+    });
+
+    if (remainingReferences > 0) {
+      return;
+    }
+
+    await prisma.menuItemImageAsset.deleteMany({
+      where: { fileName },
+    });
+  } catch (cleanupError) {
+    console.warn("Cleanup unused menu item image asset failed:", cleanupError);
+  }
 }
 
 function isPlaceholderImageUrl(imageUrl: string | null | undefined) {
@@ -229,7 +256,7 @@ export async function updateMenuItemImageAction(formData: FormData) {
 
     const menuItem = await prisma.menuItem.findUnique({
       where: { id: parsed.data.menuItemId },
-      select: { id: true, name: true },
+      select: { id: true, name: true, imageUrl: true },
     });
 
     if (!menuItem) {
@@ -238,31 +265,41 @@ export async function updateMenuItemImageAction(formData: FormData) {
 
     const buffer = Buffer.from(await imageFile.arrayBuffer());
     const storage = buildMenuItemImageStoragePaths(imageFile.name);
-    
+
     let finalImageUrl = storage.publicUrl;
+    let uploadedToFirebase = false;
 
-    try {
-      const { getFirebaseAdminStorage } = await import("@/lib/firebase-admin");
-      const firebaseStorage = getFirebaseAdminStorage();
-      const bucket = firebaseStorage.bucket();
-      const file = bucket.file(`menu-items/${storage.fileName}`);
-      
-      await file.save(buffer, {
-        metadata: {
-          contentType: imageFile.type,
+    const { getFirebaseAdminStorage, isFirebaseAdminConfigured } = await import("@/lib/firebase-admin");
+
+    if (isFirebaseAdminConfigured()) {
+      try {
+        const firebaseStorage = getFirebaseAdminStorage();
+        const bucket = firebaseStorage.bucket();
+        const file = bucket.file(`menu-items/${storage.fileName}`);
+
+        await file.save(buffer, {
+          metadata: {
+            contentType: imageFile.type,
+          },
+          public: true,
+        });
+
+        // Firebase public URL format: https://storage.googleapis.com/BUCKET_NAME/PATH
+        finalImageUrl = `https://storage.googleapis.com/${bucket.name}/menu-items/${storage.fileName}`;
+        uploadedToFirebase = true;
+      } catch (firebaseError) {
+        console.warn("Firebase upload failed, falling back to PostgreSQL asset storage:", firebaseError);
+      }
+    }
+
+    if (!uploadedToFirebase) {
+      await prisma.menuItemImageAsset.create({
+        data: {
+          fileName: storage.fileName,
+          mimeType: imageFile.type,
+          data: buffer,
         },
-        public: true,
       });
-
-      // Firebase public URL format: https://storage.googleapis.com/BUCKET_NAME/PATH
-      finalImageUrl = `https://storage.googleapis.com/${bucket.name}/menu-items/${storage.fileName}`;
-    } catch (firebaseError) {
-      console.warn("Firebase upload failed, falling back to local filesystem:", firebaseError);
-      
-      // Fallback to local filesystem (only works on environments with write access)
-      const absolutePath = path.join(process.cwd(), storage.relativeDiskPath);
-      await mkdir(path.dirname(absolutePath), { recursive: true });
-      await writeFile(absolutePath, buffer);
     }
 
     await prisma.menuItem.update({
@@ -270,11 +307,15 @@ export async function updateMenuItemImageAction(formData: FormData) {
       data: { imageUrl: finalImageUrl },
     });
 
+    if (menuItem.imageUrl && menuItem.imageUrl !== finalImageUrl) {
+      await cleanupUnusedMenuItemImageAsset(menuItem.imageUrl);
+    }
+
     revalidateMenuPaths();
 
     return {
       ok: true,
-      message: `Đã cập nhật ảnh cho món ${menuItem.name}. Hãy tải lại trang nếu bạn vẫn thấy ảnh cũ trong bộ nhớ đệm trình duyệt.`,
+      message: `Đã cập nhật ảnh cho món ${menuItem.name}.`,
     };
   } catch (error) {
     console.error("updateMenuItemImageAction error:", error);
@@ -335,7 +376,7 @@ export async function deleteMenuItemAction(input: { menuItemId: string }) {
 
   const menuItem = await prisma.menuItem.findUnique({
     where: { id: parsed.data.menuItemId },
-    select: { id: true, name: true },
+    select: { id: true, name: true, imageUrl: true },
   });
 
   if (!menuItem) {
@@ -357,6 +398,8 @@ export async function deleteMenuItemAction(input: { menuItemId: string }) {
   await prisma.menuItem.delete({
     where: { id: menuItem.id },
   });
+
+  await cleanupUnusedMenuItemImageAsset(menuItem.imageUrl);
 
   revalidateMenuPaths();
 
