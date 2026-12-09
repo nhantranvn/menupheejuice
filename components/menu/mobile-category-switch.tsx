@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "@/components/providers/theme-provider";
-import { Sparkles } from "lucide-react";
 
 type MenuCategoryLink = {
   id: string;

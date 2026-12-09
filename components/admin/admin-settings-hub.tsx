@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Palette, Utensils, PlusCircle, ShieldCheck, ArrowRight } from "lucide-react";
@@ -13,8 +13,8 @@ type TabKey = "theme" | "menu" | "toppings";
 
 interface Props {
   initialConfig: ThemeConfig;
-  categories: any[];
-  toppings: any[];
+  categories: ComponentProps<typeof CompactMenuManager>["categories"];
+  toppings: ComponentProps<typeof CompactToppingManager>["toppings"];
   defaultTab?: TabKey;
 }
 
