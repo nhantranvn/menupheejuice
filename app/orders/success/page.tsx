@@ -20,31 +20,36 @@ type OrderSuccessPageProps = {
 
 export default async function OrderSuccessPage({ searchParams }: OrderSuccessPageProps) {
   const session = await auth();
-  const order =
-    searchParams.orderId
-      ? await prisma.order.findUnique({
-          where: { id: searchParams.orderId },
-          include: {
-            items: {
-              include: {
-                menuItem: {
-                  select: {
-                    name: true,
-                  },
+  let order = null;
+
+  if (searchParams.orderId) {
+    try {
+      order = await prisma.order.findUnique({
+        where: { id: searchParams.orderId },
+        include: {
+          items: {
+            include: {
+              menuItem: {
+                select: {
+                  name: true,
                 },
-                toppings: {
-                  select: {
-                    name: true,
-                    price: true,
-                    quantity: true,
-                    lineTotal: true,
-                  },
+              },
+              toppings: {
+                select: {
+                  name: true,
+                  price: true,
+                  quantity: true,
+                  lineTotal: true,
                 },
               },
             },
           },
-        })
-      : null;
+        },
+      });
+    } catch (error) {
+      console.error("OrderSuccessPage failed to load order", error);
+    }
+  }
 
   const resolvedOrderCode = order ? String(order.orderCode) : searchParams.orderCode;
   const totalAmount = order ? order.totalAmount : parsePaymentAmount(searchParams.totalAmount);

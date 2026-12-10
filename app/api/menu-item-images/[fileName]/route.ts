@@ -12,6 +12,50 @@ const MIME_TYPES = new Map([
   [".webp", "image/webp"],
 ]);
 
+const MAX_CACHEABLE_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_CACHED_IMAGE_COUNT = 60;
+
+type CachedImageAsset = {
+  mimeType: string;
+  data: Uint8Array;
+};
+
+const globalForImageCache = globalThis as unknown as {
+  menuItemImageAssetCache?: Map<string, CachedImageAsset>;
+};
+
+function getImageCache() {
+  globalForImageCache.menuItemImageAssetCache ??= new Map<string, CachedImageAsset>();
+  return globalForImageCache.menuItemImageAssetCache;
+}
+
+function setCachedImage(fileName: string, asset: CachedImageAsset) {
+  if (asset.data.byteLength > MAX_CACHEABLE_IMAGE_BYTES) {
+    return;
+  }
+
+  const cache = getImageCache();
+
+  if (cache.size >= MAX_CACHED_IMAGE_COUNT && !cache.has(fileName)) {
+    const oldestKey = cache.keys().next().value;
+
+    if (oldestKey) {
+      cache.delete(oldestKey);
+    }
+  }
+
+  cache.set(fileName, asset);
+}
+
+function buildPublicImageHeaders(mimeType: string) {
+  return {
+    "Content-Type": mimeType || "application/octet-stream",
+    "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+    "CDN-Cache-Control": "public, max-age=31536000, immutable",
+    "Vercel-CDN-Cache-Control": "public, max-age=31536000, immutable",
+  };
+}
+
 type Props = {
   params: {
     fileName: string;
@@ -33,6 +77,14 @@ export async function GET(_: Request, { params }: Props) {
       },
     });
   } catch {
+    const cached = getImageCache().get(fileName);
+
+    if (cached) {
+      return new NextResponse(Buffer.from(cached.data), {
+        headers: buildPublicImageHeaders(cached.mimeType),
+      });
+    }
+
     try {
       const asset = await prisma.menuItemImageAsset.findUnique({
         where: { fileName },
@@ -43,11 +95,12 @@ export async function GET(_: Request, { params }: Props) {
       });
 
       if (asset) {
-        return new NextResponse(Buffer.from(asset.data), {
-          headers: {
-            "Content-Type": asset.mimeType || "application/octet-stream",
-            "Cache-Control": "public, max-age=31536000, immutable",
-          },
+        const mimeType = asset.mimeType || "application/octet-stream";
+        const data = Uint8Array.from(asset.data);
+        setCachedImage(fileName, { mimeType, data });
+
+        return new NextResponse(Buffer.from(data), {
+          headers: buildPublicImageHeaders(mimeType),
         });
       }
     } catch (dbError) {
