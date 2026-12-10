@@ -1,12 +1,18 @@
 export const dynamic = "force-dynamic";
 
-import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, Clock3, MapPin, Phone, ReceiptText, UserRound } from "lucide-react";
 import { auth } from "@/auth";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { PaymentQrImage } from "@/components/orders/payment-qr-image";
 import { getMenuVariantDisplayName } from "@/lib/menu-variant-labels";
-import { buildPaymentQrUrl, buildTransferContent, getPaymentRecipient, parsePaymentAmount } from "@/lib/payment-qr";
+import {
+  buildPaymentQrUrl,
+  buildTransferContent,
+  FALLBACK_PAYMENT_QR_IMAGE,
+  getPaymentRecipient,
+  parsePaymentAmount,
+} from "@/lib/payment-qr";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 
@@ -138,11 +144,10 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
               </p>
 
               <div className="theme-qr-box mt-5 rounded-[1.75rem] p-4 shadow-[0_18px_40px_-28px_rgba(28,25,23,0.28)]">
-                <Image
+                <PaymentQrImage
                   src={paymentQrUrl}
+                  fallbackSrc={FALLBACK_PAYMENT_QR_IMAGE}
                   alt="Mã QR thanh toán đơn hàng"
-                  width={320}
-                  height={320}
                   className="mx-auto aspect-square w-full rounded-[1.25rem] object-contain"
                 />
               </div>

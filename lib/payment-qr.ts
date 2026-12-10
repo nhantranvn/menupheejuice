@@ -1,8 +1,10 @@
 const TECHCOMBANK_BIN = "970407";
-const PAYMENT_ACCOUNT_NUMBER = "19027848783559";
-const PAYMENT_ACCOUNT_NAME = "Tr\u1ea7n \u0110\u1ee9c Qu\u00fd Nh\u00e2n";
-const PAYMENT_ACCOUNT_NAME_QR = "TRAN DUC QUY NHAN";
+const PAYMENT_ACCOUNT_NUMBER = "196466888890";
+const PAYMENT_ACCOUNT_NAME = "D\u01b0\u01a1ng Th\u1ecb Th\u1eafm";
+const PAYMENT_ACCOUNT_NAME_QR = "DUONG THI THAM";
 const VIET_QR_TEMPLATE = "compact2";
+
+export const FALLBACK_PAYMENT_QR_IMAGE = "/payment-qr-tham.jpg";
 
 function normalizeAmount(amount: number) {
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -53,5 +55,5 @@ export function buildPaymentQrUrl(input: { amount: number; customerName?: string
     accountName: PAYMENT_ACCOUNT_NAME_QR,
   });
 
-  return `https://img.vietqr.io/image/${TECHCOMBANK_BIN}-${PAYMENT_ACCOUNT_NUMBER}-${VIET_QR_TEMPLATE}.jpg?${query.toString()}`;
+  return `https://img.vietqr.io/image/${TECHCOMBANK_BIN}-${PAYMENT_ACCOUNT_NUMBER}-${VIET_QR_TEMPLATE}.png?${query.toString()}`;
 }

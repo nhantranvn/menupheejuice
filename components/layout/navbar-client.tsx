@@ -73,7 +73,7 @@ export function NavbarClient() {
   }
 
   return (
-    <header className={`sticky top-0 z-40 backdrop-blur transition-colors ${headerClass}`}>
+    <header className={`site-header sticky top-0 z-40 backdrop-blur transition-colors ${headerClass}`}>
       <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/" className="relative shrink-0">
@@ -166,7 +166,7 @@ export function NavbarClient() {
       </div>
 
       {/* Thanh điều hướng Mobile Nav */}
-      <nav className={`px-4 pb-2.5 transition-colors md:hidden ${mobileNavWrapperClass}`}>
+      <nav className={`site-mobile-nav px-4 pb-2.5 transition-colors md:hidden ${mobileNavWrapperClass}`}>
         <div className="flex flex-wrap items-center gap-1.5 pt-2">
           {mobileLinks.map((link) => {
             const Icon = link.icon;

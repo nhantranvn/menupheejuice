@@ -25,6 +25,21 @@ export function ThemeProvider({
   const [config, setConfig] = useState<ThemeConfig>(initialConfig);
   const [userEffectEnabled, setUserEffectEnabled] = useState<boolean>(true);
 
+  useEffect(() => {
+    setConfig((prev) => {
+      if (
+        prev.activeTheme === initialConfig.activeTheme &&
+        prev.enableFallingEffect === initialConfig.enableFallingEffect &&
+        prev.enableDecorations === initialConfig.enableDecorations &&
+        prev.updatedAt === initialConfig.updatedAt
+      ) {
+        return prev;
+      }
+
+      return initialConfig;
+    });
+  }, [initialConfig]);
+
   // Khôi phục tùy chọn cá nhân từ localStorage (ví dụ khách tắt tuyết)
   useEffect(() => {
     try {
